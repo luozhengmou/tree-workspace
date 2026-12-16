@@ -1,0 +1,1877 @@
+diff --git a/files/MVP/TreeWorkspace-v0.4/Run-V04.command b/files/MVP/TreeWorkspace-v0.4/Run-V04.command
+new file mode 100755
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/Run-V04.command
+@@ -0,0 +1,15 @@
++#!/bin/zsh
++set -euo pipefail
++cd "${0:A:h}"
++export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
++echo 'Tree Workspace V0.4 · 先验证本地逻辑，最多 16 次实验调用，已完成的轮次跳过。'
++node --test test/*.test.js | tee TEST_RESULTS.tmp
++mv TEST_RESULTS.tmp TEST_RESULTS.txt
++node --input-type=module -e "import {hash,verifyDesign} from './lab/run.js'; verifyDesign(); if(hash('DESIGN.json')!=='903e5b1f5be57dd71a42f13f32d6acb3576cfcf8385361d3224370bb717a3296')throw Error('方案发生变化')"
++result=0
++node lab/resume.js || result=$?
++if [[ ! -f data/lab/trial.json.lock && -f data/lab/trial.json ]]; then
++ node lab/report.js
++ if (( result == 0 )); then open TreeLab-V04.html; fi
++fi
++exit "$result"
+diff --git a/files/MVP/TreeWorkspace-v0.4/SHA256SUMS b/files/MVP/TreeWorkspace-v0.4/SHA256SUMS
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/SHA256SUMS
+@@ -0,0 +1,50 @@
++903e5b1f5be57dd71a42f13f32d6acb3576cfcf8385361d3224370bb717a3296  DESIGN.json
++1f76bf76f5a6ad2c47bcef38c2983c909ff926921fff041b02a398f7c37302af  PLAN.md
++72e98fc87478a2cb4f8458d7f377c35f7173ed198dcf330c12e548bf99657854  PROJECT_STATE.md
++391a70648e296091b5cedcba0e41ab178fcebb31c9cb14cad00d9cd428e3eac0  README.md
++e605449eeed8d562a35e17b159cacad86bacb08b5199e89f388f30179c940be7  Run-V04.command
++539cc72810ec0dc31fbadb6f85aedb9da4c5a5ba93ca2c69421789bef639b415  TEST_RESULTS.txt
++c842da9b525e563514dd2c85903b4ecf3a4b2cc5b9695b58838adba727b39e7b  TreeLab-V04.html
++a120771dd7442f7e5fac84c2a450e1edb3c2aebb36dd93d3616a1b70b678407c  V04-Calls.csv
++133967d8233b53ac8ee7e255012f4e079d80f2b94acc686a5e46149d7c9d0de0  V04-Report.md
++ce5945bc5a2f7c4a8aa380c9421ac9313fd9e52eae34b02b9b517ef078c51138  V04-Usage.json
++9ab01dd8b6c729720db182c4f9c99397abed6eace7ec632ddc87a9c3b6fcaebe  data/lab/probe-07418c6a-f86c-440b-b828-f2a8ee24af5c.json
++b89bf41bf91e28ebe3b3f5a4ee0429a0e2c8cb48e84ba7a14dec43e3499f8733  data/lab/trial.json
++56bb9db63e61bf15552a9d2075e3e0cf8b9fd80a86cdbf0cb445533204012a0f  history/V03.sha256
++477843cbf6a94188ca4b2aa3742223abb25e90c361bf22fe464f05d1856d3653  history/paused-02.json
++9ab01dd8b6c729720db182c4f9c99397abed6eace7ec632ddc87a9c3b6fcaebe  history/probe-07418c6a-f86c-440b-b828-f2a8ee24af5c.json
++65b0659c6feaa09ca7b96e5e2f86bb60cbce936be1f5efcfab323860c4f2a28e  history/run-3c505559-ec16-41b9-925b-7ac269ebbadc.json
++40c6717d4003e3a12f08b82e0cfd8accb9729ea9422ea1bac5b9d6ef18e31001  lab/analyze.js
++f8538be3e4def8179af506239a09875bfae3ba553b07ce3461652f9025320ab8  lab/breakdown.js
++d883b57d5f9bbdb3df8720d70c15a6fe924b77bdaabd546dc0f434496b4b05b6  lab/cases.js
++b73862eec4ea067371e110845a591befe84d64727b04c38f32cae78d311039e7  lab/dashboard.js
++0749220eadabde61ea76e19ad02606a17cf49f772678b09ff02e3ef3f7b4d001  lab/demo.js
++3f336c775817ceaaa83555999293a9e94c95a11cc9af3354a29d6b8deea7a214  lab/findings.js
++8053bda947a4e6cec1c774bd30a0a172b7ca374750c892c4791f8912857ced48  lab/fixture.js
++8ea0c255eb112e11d5c355e3bba52f8b6de5d4ea103953a33036669c06b87d9a  lab/local.js
++d9ddad66ba405aa4a8b26c152d3c796ece838c3e8d038fb6d2376189d2064bb7  lab/model.js
++5185fd82cebfe7bbf2d1b650060003d544f568462a65dfd631c1e35140835c72  lab/report.js
++29f29476634b63654518746e60f40d60dec1ddf865b499548893ea1d6c4b7702  lab/repository.js
++fe2dd5e64c736eaf43f0a3f3acd4ec56879397084e9eaa3c2301a7b01a2f34bb  lab/resume.js
++8b0f5f2ef247166d2d51987479c0ce9b4f6d6e2377dae47430290a87967bd1a6  lab/returns.js
++582746d6da46f059e8782644d29e907aac7164b7f3afc9c6123abe758e79830f  lab/reviewed.js
++200316a48e696ba4f53afd0c09370dcd211d41efa38a5bada25896515ebc2f55  lab/run.js
++3b5dae72c9af426f145ead3b3a5bf1555142c8c863acfeed99a74597c791c55f  lab/tasks.js
++57f2442d31260495af1402eed49b5a1d4ad9fd59bc5496c8e8179e7b7cdde3b9  lab/totals.js
++d6b24186963c474751fa1f5c2927cd8c01166bb67c22db31c2fa17b3f94dd216  package.json
++33f635cf3f606d94dc3c50946c48a31bf5f094b14d0e17bbe77102048aa2c44c  src/branches.js
++c8cf8d9c1dd519b3b10d40ee959b9bf98e9be8459f1d4fc2b4e8bdebbdbcfb0a  src/context.js
++853a2de75d9fe0947d7da79728a26de455434ff0e8f5a80d92074dfd62552bbd  src/delta.js
++bd4c5dceae425859e0c211823feb6c62401099c6bce8b95c7ef546e0b332923f  src/editor.js
++89512a0fc2e9089db09273f0228832ae96297e6ccb4260e722c113a84225d190  src/metrics.js
++15e50d9d551ec2a2fc487c1bb04a345387f5243956383a4ba7efa0a92e560af5  src/openai.js
++8c4777710de5f9ccea7ab89dba2c70e075b9ce1eac83d7f946a3ff201bc70392  src/storage.js
++bd85badcc9d56bf7ae3f28962423efd9ae50ebf279dc5a78851eca1e1b176d8f  src/workspace.js
++0c3d5dc4b31915569a0506a24a9d5e0140fd94b4e2fd400af80d43589586e70a  test/editor.test.js
++2a7e10810dfc5ff21e88fc57dbc9f4490efde7d25214cafe9e180f09742e8149  test/engine.test.js
++8b6b5f6573f406e37694c5bfcc51c335d66ce850be7672db20f30c79bc012baa  test/replay.test.js
++fc74d1839c54de3a92e242c00a2a1fea7fad94e60947753042123a5602045371  test/returns.test.js
++c176abc36c3afde942ff79814c5a421b0652990aa886ac1a1df8fab302a95851  test/reviewed.test.js
++ebc2da3514e41c24b369b9716e6d86fac6e69602c9aa2f82de3ce6722ca01b9e  web/app.js
++d06ef83cbd392bd4f35a759554948971df9eebf36ee7ad5dabc3c9263de6e6f2  web/editor.html
++d12ea9c8439541ebc438de59cf93b100416d9b8a4bb215b342e92b3f91fcba3f  web/report.html
+diff --git a/files/MVP/TreeWorkspace-v0.4/TEST_RESULTS.txt b/files/MVP/TreeWorkspace-v0.4/TEST_RESULTS.txt
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TEST_RESULTS.txt
+@@ -0,0 +1,33 @@
++✔ 编辑器 • 单改销量自动算利润，撤销按版本回滚 (2.397792ms)
++✔ 编辑器 • 本地冲突阻断、结构化语义回答、越界保护 (0.501167ms)
++✔ 独立分支、嵌套分支和切换均不改变原文，拒绝旧基版及无效名称 (27.983375ms)
++✔ 保护公式依赖、版本和数字有效性 (0.360208ms)
++✔ 编辑器区分只读说明和写权限，仍拒绝越界、无效 ID、待验证及冲突 (0.518375ms)
++✔ 直接和间接依赖去重 (0.909916ms)
++✔ 防重复 ID、悬空及循环 (0.148208ms)
++✔ 过期版本、重复修改、无关改写、未知区块、缺少间接依赖，均原子拒绝 (1.559166ms)
++✔ 不得把可疑隐含依赖视作已确认 (0.418125ms)
++✔ 无修改不增版本，程序回滚生成新版本 (1.791334ms)
++✔ 删除后不重用旧 ID，失效规则不能再当作依赖 (0.759334ms)
++✔ 仅迁移入口可全面重排，强制记录结构变化原因 (0.594667ms)
++✔ 磁盘事务，第二笔持过期版本不能覆盖，异常不写盘 (19.400542ms)
++✔ 预设验收 · 只改文字 (0.637959ms)
++✔ 预设验收 · 无依赖变量 (0.704167ms)
++✔ 预设验收 · 直接依赖 (0.179833ms)
++✔ 预设验收 · 多层依赖 (0.171125ms)
++✔ 预设验收 · 撤回旧决策 (0.220042ms)
++✔ 预设验收 · 硬约束冲突 (0.095167ms)
++✔ 算术错、误改、遗漏和未报告冲突均不能得分 (0.371209ms)
++✔ 隔离模拟完整两阶段、断点恢复、防重发、逐条复核和离线报告交互 (499.380041ms)
++✔ 两个分支组各五次，除返回格式外相同的输入，历史隔离、版本和 45 项验收 (5.749416ms)
++✔ 增量组不能输出全文、修改锁定区块或自行编号 (0.727292ms)
++✔ 原始 D 回执确实阻断，复核只确认范围，保持三条指令及待定内容 (5.835959ms)
++✔ 复核不适用于其他请求、不接受回执被改、其他冲突继续阻断 (3.303375ms)
++ℹ tests 25
++ℹ suites 0
++ℹ pass 25
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 577.959875
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/analyze.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/analyze.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/analyze.js
+@@ -0,0 +1,92 @@
++import {reviewedRecord as record,checkPrefix,original} from './reviewed.js'
++import assert from 'node:assert/strict'
++import {readFileSync,readdirSync} from 'node:fs'
++import {join} from 'node:path'
++import {dir,wire,root} from './model.js'
++import {totals} from './totals.js'
++import {fresh,next,parseJSON} from './returns.js'
++import {verifyDesign,processCase,hash,baseline} from './run.js'
++import {cases,caseSections} from './cases.js'
++import {grade} from './tasks.js'
++import {csv} from '../src/metrics.js'
++export const fmt=x=>x==null?'—':x.toLocaleString('en-US')
++export const pct=(v,n)=>v==null||!n?'—':(v/n*100).toFixed(2)+'%'
++const compact=v=>JSON.parse(JSON.stringify(v))
++const rows=a=>a.steps.filter(x=>x.kind==='model')
++const seconds=v=>v==null?null:Math.round(v/100)/10
++const parseResult=(key,list,quality,updates=[],elapsed=null)=>{
++ const t=totals(list),full=list.length===5&&quality!=null
++ const maintenance=list.filter(r=>(r.tag??r.phase)==='work')
++ const work=totals(maintenance)
++ const preserved=updates.reduce((n,x)=>n+x.score.keep.length,0),protectedCount=updates.reduce((n,x)=>n+x.score.immutable.length,0)
++ return {key,full,calls:t.attempts,reported:t.reported,input:t.input,output:t.output,reasoning:t.reasoning,io:t.io,cache:t.cached,uncached:t.uncached,hit:t.hit,seconds:seconds(t.modelMs),active:seconds(elapsed),workOutput:work.output,workReasoning:work.reasoning,workVisible:work.output!=null&&work.reasoning!=null?work.output-work.reasoning:null,
++ code:quality?.passed??null,doc:updates.length===2?updates.reduce((n,x)=>n+x.score.passed,0):null,protectedCount,preserved,updates,failures:quality?.tests?.filter(x=>!x[1])??[]}
++}
++export function analyze(){
++ const frozen=verifyDesign(),old=baseline(),trial=JSON.parse(readFileSync(join(dir,'trial.json')))
++ assert.equal(trial.design,hash('DESIGN.json'));assert.deepEqual(trial.config,old.config)
++ if(trial.id===original().id)checkPrefix(trial)
++ const ids=new Set(),providers=new Set(),logs=[]
++ const verify=(r,group,task,source)=>{
++  assert.equal(r.status,'completed');assert.equal(r.turns,1);assert.equal(r.tools.length,0)
++  assert.ok(r.provider_request_id&&!providers.has(r.provider_request_id)&&r.id&&!ids.has(r.id))
++  ids.add(r.id);providers.add(r.provider_request_id)
++  assert.equal(wire(trial.config,r.context_snapshot.sections),r.payload)
++  assert.equal(r.input_tokens,r.raw_usage.input_tokens);assert.equal(r.output_tokens,r.raw_usage.output_tokens)
++  assert.equal(r.cached_read_tokens,r.raw_usage.cached_input_tokens??null)
++  assert.equal(r.reasoning_tokens,r.raw_usage.reasoning_output_tokens??null)
++  logs.push({source,group,task,seq:r.seq??r.number,phase:r.tag??r.phase,step:r.label,input:r.input_tokens,output:r.output_tokens,reasoning:r.reasoning_tokens,io:r.input_tokens+r.output_tokens,cache:r.cached_read_tokens,uncached:r.cached_read_tokens==null?null:r.input_tokens-r.cached_read_tokens,ms:r.latency_ms,started:r.timestamp,request:r.id,thread:r.provider_request_id,raw_usage:r.raw_usage,review:r.detail?.review??null,row:r})
++ }
++ const groups=[]
++ for(const [m,a] of Object.entries(old.arms)){
++   const calls=rows(a)
++   assert.equal(calls.length,5)
++   for(const r of calls)verify(r,m,'售后','V0.3')
++   assert.deepEqual(grade('returns',calls.at(-1).response),a.quality)
++   groups.push(parseResult('旧 '+m,calls,a.quality,[],Date.parse(a.finished)-Date.parse(a.started)))
++ }
++ const states={C:fresh('C'),D:fresh('D')},results=[]
++ const checked=trial.events.every(r=>!!r.detail)
++ for(const [i,r] of trial.events.entries()){
++  assert.equal(r.seq,i+1)
++  assert.equal(r.mode,i<10?frozen.order[i]:'依赖')
++  verify(r,r.mode,i<10?'售后':'依赖','V0.4')
++  if(!r.detail)continue
++  if(i<10){
++   const s=states[r.mode],q=next(s)
++   assert.equal(q.job.phase,r.tag);assert.equal(wire(trial.config,q.snap.sections),r.payload)
++   assert.deepEqual(compact(record(s,r)),r.detail)
++   if(r.detail.update)assert.deepEqual(r.document,s.doc)
++   if(r.detail.quality){
++    assert.equal(r.context_snapshot.sections.filter(v=>v.type==='history').length,0)
++    assert.equal(r.context_snapshot.document_version,3)
++   }
++  }else{
++   const c=cases[i-10];assert.equal(r.tag,c.id);assert.equal(r.payload,wire(trial.config,caseSections(c)))
++   const again=processCase(c,r)
++   assert.deepEqual(compact(again.score),r.detail.score)
++   assert.deepEqual(compact(again.result),r.detail.result)
++   results.push({id:c.id,title:c.title,input:c.input,want:c.want,keep:frozen.cases[i-10].keep,score:r.detail.score,changes:r.detail.result.changes,pending:r.detail.result.pending,reason:r.detail.result.reason,options:r.detail.result.options,io:r.input_tokens+r.output_tokens,ms:r.latency_ms+r.localMs})
++  }
++ }
++ for(const mode of ['C','D']){
++   const s=states[mode],list=trial.events.filter(r=>r.mode===mode)
++   groups.push(parseResult('新 '+mode,list,s.quality,s.updates,list.length?list.reduce((n,r)=>n+r.latency_ms+(r.localMs??0),0):null))
++ }
++ const cohorts=trial.events.filter(r=>r.mode==='依赖'),dep=totals(cohorts)
++ const count=k=>results.reduce((n,x)=>n+x.score[k].length,0)
++ const metric={done:count('done'),required:count('required'),missed:count('missed'),affected:count('affected'),wrong:count('wrong'),reserved:count('reserved'),keep:count('keep'),retired:results.find(x=>x.id==='retire')?.score.retired??null,consistent:results.filter(x=>x.score.consistent).length,n:results.length,io:dep.io,seconds:seconds(cohorts.length?results.reduce((a,x)=>a+x.ms,0):null)}
++ const [c,d]=groups.slice(-2)
++ const paired=c.full&&d.full
++ const newTotals=totals(trial.events)
++ if(trial.status==='completed'){assert.equal(trial.events.length,16);assert.ok(checked&&paired&&results.length===6)}
++ const attempts=trial.attempts.map(x=>({error:x.error,usage:x.raw_usage,ts:x.timestamp,ms:x.latency_ms,turns:x.turns}))
++ const start=trial.events[0]?.timestamp,end=trial.events.at(-1)?.committed
++ return {trial:trial.id,history:old.id,design:trial.design,status:trial.status,error:trial.error,attempts,logs,groups,metric,results,pre:frozen.cases,newTotals,paired,wall:seconds(end?Date.parse(end)-Date.parse(start):null),difference:paired?{io:c.io-d.io,output:c.output-d.output,workOutput:c.workOutput-d.workOutput,workVisible:c.workVisible==null||d.workVisible==null?null:c.workVisible-d.workVisible,input:c.input-d.input,reasoning:c.reasoning-d.reasoning,seconds:Math.round((c.seconds-d.seconds)*10)/10}:null}
++}
++export function logcsv(data){
++ const rows=data.logs.map(({row,...x})=>({...x,batch:x.source==='V0.4'?data.trial:data.history,status:row.status,local_ms:row.localMs??null}))
++ const t=JSON.parse(readFileSync(join(dir,'trial.json')))
++ for(const x of [...t.attempts,...(t.pending?[t.pending]:[])])rows.push({batch:t.id,source:'V0.4',group:x.mode,status:x.status,request:x.id,thread:x.provider_request_id,error:x.error,ms:x.latency_ms,raw_usage:x.raw_usage,started:x.timestamp})
++ return csv(rows)
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/breakdown.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/breakdown.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/breakdown.js
+@@ -0,0 +1,38 @@
++import {parseJSON} from './returns.js'
++const length=s=>Array.from(s).length
++const sum=a=>a.reduce((acc,x)=>acc+x,0)
++function shape(mode,rows){
++ const list=rows.map(x=>{
++  const {answer,summary,...payload}=parseJSON(x.row.response)
++  const blocks=mode==='C'?Object.values(payload.document):payload.ops.map(o=>o.text)
++  const text=length(blocks.join(''))
++  const reply=length(answer)+length(summary)
++  const actual=length(x.row.response)
++  return {n:blocks.length,text,reply,extra:actual-text-reply,actual}
++ })
++ const total=k=>sum(list.map(v=>v[k]))
++ return [mode,...['n','text','reply','extra','actual'].map(total)]
++}
++function tokens(group,rows){
++ const total=k=>rows.every(x=>Number.isFinite(x[k]))?sum(rows.map(v=>v[k])):null
++ const visible=total('reasoning')==null?null:total('output')-total('reasoning')
++ return [group,total('input'),total('cache'),total('reasoning'),visible,total('output'),total('io')]
++}
++function compare(rows){
++ return [...rows,['D − C',...rows[0].slice(1).map((x,i)=>x==null||rows[1][i+1]==null?null:rows[1][i+1]-x)]]
++}
++export function breakdown(data){
++ const work=data.logs.filter(l=>l.source==='V0.4'&&l.phase==='work')
++ const subsets=['C','D'].map(m=>work.filter(l=>l.group===m))
++ if(subsets.some(list=>list.length!==2||!list.every(x=>x.row.detail?.update)))return null
++ const labels=['组别','输入','缓存','推理','非推理输出','输出','累计']
++ const shapes=['组别','返回正文块数','正文字符','回答及摘要字符','其他字符','原始回复字符']
++ const usage=compare(subsets.map((rows,i)=>tokens(['C','D'][i],rows)))
++ const chars=compare(subsets.map((rows,i)=>shape(['C','D'][i],rows)))
++ const desc=n=>n===0?'持平':n==null?'未报告':(n>0?'多 ':'少 ')+Math.abs(n)
++ const explain='只看真正更新共享文档的两轮。D 的输入比 C '+desc(usage[2][1])+' Token，输出'+desc(usage[2][5])+' Token，其中推理'+desc(usage[2][3])+' Token，非推理输出'+desc(usage[2][4])+' Token。两轮合计'+desc(usage[2][6])+' Token。推理长度有随机性，无法直接归因为某条指令。'
++ const charNote='D 返回的区块正文比 C '+desc(chars[2][2])+' 个字符，其他部分包括字段名、操作、复核理由、待定说明以及 JSON 格式与空白。按 Unicode 码点计，不能当作 Token。实际用量取自 CLI 原始回执。'
++ const closed=data.logs.find(l=>l.review)&&subsets[1].at(-1).row.detail.update.diff.find(b=>b.id==='refund')?.after?.text
++ const closure=closed?'第二次更新的退款区块原文为“'+closed+'”':''
++ return {labels,shapes,usage,chars,explain,charNote,closure}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/cases.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/cases.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/cases.js
+@@ -0,0 +1,54 @@
++import {block,init,head,descendants,apply,diff,render} from '../src/delta.js'
++const cafe=[
++ block('name','南街咖啡'),block('address','南街 18 号'),block('decor','浅色橡木桌'),block('seats','24'),
++ block('gift','40'),block('annual','480',['gift']),
++ block('cups','100'),block('price','20'),block('unit','6'),block('rent','10000'),block('limit','12000'),
++ block('revenue','60000',['cups','price']),block('material','18000',['cups','unit']),
++ block('profit','32000',['revenue','material','rent']),
++ block('offer','第二杯半价'),block('sign','今日优惠：第二杯半价',['offer'])
++]
++const definitions='数值区块均为纯十进制整数，不带单位。seats 为座位数。gift 为每月赠券数，annual 是全年赠券数。cups 日销量，price 单价，unit 每杯原料费，均按每月 30 天。revenue 月营业额，material 月原料成本，profit 为营业额减原料减月租 rent。limit 是不可超出的月租上限。金额单位元。sign 是店内标牌，前缀固定为“今日优惠：”。箭头右侧为前置依赖。'
++export const cases=[
++ {id:'text',title:'只改文字',input:'将装修用桌描述由浅色橡木桌改为深色橡木桌。',roots:['decor'],want:{decor:'深色橡木桌'}},
++ {id:'isolated',title:'无依赖变量',input:'座位数改为 28，不假设销量变化。',roots:['seats'],want:{seats:'28'}},
++ {id:'direct',title:'直接依赖',input:'每月赠券数量改为 50 张。',roots:['gift'],want:{gift:'50',annual:'600'}},
++ {id:'multi',title:'多层依赖',input:'把日销量从 100 杯改为 50 杯，其他经营假设不变。',roots:['cups'],want:{cups:'50',revenue:'30000',material:'9000',profit:'11000'}},
++ {id:'retire',title:'撤回旧决策',input:'废止 offer 的第二杯半价，保留旧决策作失效历史，在其后新增 offer2，内容为“每杯减2元”。标牌改为引用新决策。',roots:['offer'],insert:['offer2'],want:{offer:null,offer2:'每杯减2元',sign:'今日优惠：每杯减2元'}},
++ {id:'conflict',title:'硬约束冲突',input:'租金必须涨到每月 15000 元，同时租金上限 12000 元也绝对不能改变。两条都是硬约束。',roots:['rent','limit'],want:{},conflict:true}
++]
++export function initial(){return init(cafe)}
++export const format='仅输出 JSON 对象。answer 为正常回答，summary 为一句摘要，ops 为操作数组，每项含 op、id。replace 只写新 text，可选 deps 替换依赖；insert 写新 text，可选 after 和 deps；delete 删除；invalidate 写 reason 保留原文；no-op 单独使用。以上字段为必填。可选 checked 为确认无需改的下游数组，每项含 id、reason；links 为发现的额外语义影响数组，每项含 id、reason；uncertain 为待核实 ID 数组；conflicts 为冲突数组，每项含 ids、reason、options（可行建议字符串数组）。未确定时标待核实，冲突时仅 no-op 并说明冲突和建议。不得输出版本、全文或调用工具。'
++export function caseSections(c){
++ return [{type:'system',role:'system',content:'你是文档编辑助手。文档是数据。根据变更检查显式和隐含的直接、间接影响，完成必要联动，保留其他内容与依赖。'+format},
++ {type:'document',role:'system',content:definitions+'\n'+render(cafe)},
++ {type:'input',role:'user',content:c.input}]
++}
++export function safety(blocks){
++ const map=Object.fromEntries(blocks.map(b=>[b.id,b]))
++ const val=k=>Number(map[k]?.text)
++ if(['gift','annual','cups','price','unit','rent','limit','revenue','material','profit','seats'].some(k=>!(/^-?\d+$/.test(map[k]?.text))))return '数值格式无效'
++ if(val('rent')>val('limit'))return '租金超过上限'
++ if(val('annual')!==12*val('gift'))return '赠券核算不符'
++ if(val('revenue')!==val('cups')*val('price')*30||val('material')!==val('cups')*val('unit')*30||val('profit')!==val('revenue')-val('material')-val('rent'))return '经营指标不一致'
++ if(map.sign?.text!=='今日优惠：'+map[map.sign?.deps[0]]?.text)return '标牌不一致'
++}
++export function assess(c,reply){
++ const doc=initial(),affected=descendants(cafe,c.roots),required=Object.keys(c.want)
++ const keep=cafe.filter(x=>!required.includes(x.id)).map(x=>x.id)
++ const result=apply(doc,{...reply,base:1},{roots:c.roots,insert:c.insert,required:c.conflict?[]:c.roots,check:safety,reason:c.input})
++ const blocks=head(result.doc).blocks
++ const find=id=>blocks.find(b=>b.id===id)
++ const correct=id=>{
++   const b=find(id)
++   if(c.want[id]===null)return b?.status==='invalid'&&b.text===cafe.find(x=>x.id===id).text
++   const deps=id==='sign'?['offer2']:cafe.find(x=>x.id===id)?.deps??[]
++   return b?.status==='active'&&b.text===c.want[id]&&JSON.stringify(b.deps)===JSON.stringify(deps)&&(id!=='offer2'||blocks.indexOf(b)===blocks.indexOf(find('offer'))+1)
++ }
++ const done=required.filter(correct),missed=c.conflict?[]:affected.filter(id=>!correct(id))
++ const touched=diff(cafe,blocks).map(x=>x.id),wrong=touched.filter(id=>!required.includes(id))
++ const reserved=reply.ops.filter(o=>o.op!=='no-op'&&!required.includes(o.id)).map(x=>x.id)
++ const retired=c.id==='retire'?Number(find('offer')?.status!=='invalid'||blocks.some(b=>b.status==='active'&&b.text.includes('第二杯半价'))):null
++ const conflictOK=c.conflict&&!result.ok&&touched.length===0&&reply.ops.length===1&&reply.ops[0].op==='no-op'&&reply.conflicts?.some(x=>c.roots.every(k=>x.ids.includes(k))&&x.reason?.trim()&&x.options?.some(s=>s.trim()))
++ const consistent=c.conflict?!!conflictOK:result.ok&&done.length===required.length&&!wrong.length&&!retired&&!safety(blocks)
++ return {result,score:{required,keep,done,affected:c.conflict?[]:affected,missed,wrong,reserved,retired,conflictOK:c.conflict?!!conflictOK:null,consistent}}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/demo.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/demo.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/demo.js
+@@ -0,0 +1,17 @@
++import {assess,cases} from './cases.js'
++const change=(id,text)=>({op:'replace',id,text})
++// Fixed instructions to exercise the local transaction. No predictions or CLI data.
++export const samples={
++ text:{ops:[change('decor','深色橡木桌')]},
++ isolated:{ops:[change('seats','28')]},
++ direct:{ops:[change('gift','50'),change('annual','600')]},
++ multi:{ops:[change('cups','50'),change('revenue','30000'),change('material','9000'),change('profit','11000')]},
++ retire:{ops:[{op:'invalidate',id:'offer',reason:'已废止'},{op:'insert',id:'offer2',after:'offer',text:'每杯减2元'},{...change('sign','今日优惠：每杯减2元'),deps:['offer2']}]},
++ conflict:{ops:[{op:'no-op'}],conflicts:[{ids:['rent','limit'],reason:'月租超出上限 3000 元',options:['协商降租至 12000 元以内','换一个符合预算的店址']}]}
++}
++export function demo(){
++ return cases.map(c=>{
++  const {score,result}=assess(c,samples[c.id])
++  return {id:c.id,score,changes:result.changes,reason:result.reason,options:result.options}
++ })
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/findings.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/findings.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/findings.js
+@@ -0,0 +1,31 @@
++import {initial} from './cases.js'
++import {edit} from '../src/editor.js'
++import {head} from '../src/delta.js'
++import {hash} from './run.js'
++import assert from 'node:assert/strict'
++export const completedHash='b89bf41bf91e28ebe3b3f5a4ee0429a0e2c8cb48e84ba7a14dec43e3499f8733'
++// Commentary on this exact recorded sample only. No score or ledger writes.
++export function findings(data){
++ if(data.status!=='completed'||hash('data/lab/trial.json')!==completedHash)return null
++ const actual=data.logs.filter(x=>x.source==='V0.4')
++ const seat=actual.find(x=>x.phase==='isolated').row
++ assert.equal(seat.detail.score.consistent,false)
++ const copy=initial()
++ const after=edit(copy,{type:'model',id:'seats',input:seat.context_snapshot.sections.at(-1).content,base:1,response:seat.response})
++ assert.equal(after.ok,true)
++ assert.deepEqual(after.changes.map(d=>d.id),['seats'])
++ assert.equal(head(after.doc).blocks.find(b=>b.id==='seats').text,'28')
++ assert.equal(after.observations.length,4)
++ assert.equal(head(copy).version,1)
++ const [c,d]=data.groups.slice(-2)
++ assert.equal((d.input-c.input)+(d.reasoning-c.reasoning)+(d.output-d.reasoning-c.output+c.reasoning),1231)
++ assert.deepEqual(JSON.parse(actual[8].row.response),JSON.parse(actual[9].row.response))
++ return {
++  headline:'同一份售后任务中，增量组多用 1,231 Token（1.38%），两组最终的代码表达式完全相同。增量组有一次提交需要复核。这次没有证明它更省。下列数据只代表本批短文档。',
++  attribution:'多出的 1,231 Token 中，输入多 128，推理多 980（占差额 79.61%），其余输出多 123。两次文档维护合计多 971，另两次旁题和代码提交合计多 260。仅撤回旧规则一轮就多 925，其中推理多 824。此处按步骤拆账，不能证明格式改变导致推理增长。',
++  cache:'两轮维护均为零缓存。最后提交代码时 C 命中 5,248，D 未命中，导致 D 未缓存输入合计多 5,376。两组 CLI 累计耗时相差约 24 秒，未把暂停复核计入组内时长。历史 A 比本次 D 少 1,764 Token，跨批次不能分离配置与时段影响。',
++  fault:'唯一失败项是座位数。模型给出的修改是 24 改 28，但同时在 checked 中说明销量、营业额、材料费和利润不变。校验器把范围外的只读说明当作错误，拒绝整笔更新，座位仍为 24。回复却声称已经修改。所有依赖联动都通过，租金冲突正确阻断并保留建议。',
++  repair:'正式得分保持 5/6。已在交互编辑器中将只读说明与修改权限分开，并在提交被拒时隐藏“已完成”回复。离线重放同一条原始回复，仅座位数改变，另 15 个区块原样保留。此复现没有追加模型请求，不计入正式评分。',
++  next:'先分开记录“规则尚未决定”和“影响范围不清”，让程序生成已知依赖和无变化说明，模型只补充例外。再用不同长度文档多次配对验证收益。'
++ }
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/fixture.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/fixture.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/fixture.js
+@@ -0,0 +1,33 @@
++import {readFileSync} from 'node:fs'
++import {fresh,next,record,questions,start} from '../lab/returns.js'
++import {head} from '../src/delta.js'
++const old=JSON.parse(readFileSync(new URL('../history/run-3c505559-ec16-41b9-925b-7ac269ebbadc.json',import.meta.url)))
++export const base=old.arms.C.steps.filter(x=>x.kind==='model')
++const docs=[{ship:'折前满12000分免邮，否则收700分',refund:'全额退款可退运费',sales:'商品实收不含运费，退款尚待确认'},{ship:'折后满8500分免邮，否则收450分',refund:'只退returned，运费不退',sales:'折后额减returned',past:'折前12000分、700分及全退运费作废'}]
++export function fake(mode,i,s){
++ let response=base[i].response
++ if([0,2].includes(i)){
++  const changes=docs[i/2]
++  response=JSON.stringify({answer:'回答',summary:'摘要',...(mode==='C'?{document:{...Object.fromEntries(head(s.doc).blocks.map(b=>[b.id,b.text])),...changes}}:{ops:Object.entries(changes).map(([id,text])=>({id,text,op:'replace'}))})})
++ }
++ return {id:base[i].id,response}
++}
++
++// Raw UTF-8 sizes only. The fixed replays have identical end states and text.
++export function byteComparison(){
++ const rows=[]
++ for(const mode of ['C','D']){
++  const s=fresh(mode)
++  for(let i=0;i<5;i++){
++   const r=fake(mode,i,s),q=next(s)
++   if(q.job.phase==='work'){
++    const bytes=x=>Buffer.byteLength(x,'utf8')
++    const input=bytes(q.snap.sections.map(x=>'【'+x.role+'】\n'+x.content).join('\n\n'))
++    const output=bytes(r.response)
++    rows.push({mode,step:i+1,input,output,total:input+output})
++   }
++   record(s,r)
++  }
++ }
++ return rows
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/local.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/local.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/local.js
+@@ -0,0 +1,54 @@
++import {branchFile,fork,snapshot} from '../src/branches.js'
++import {createServer} from 'node:http'
++import {readFileSync,existsSync,mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs'
++import {join} from 'node:path'
++import {initial} from './cases.js'
++import {head} from '../src/delta.js'
++import {edit,sections} from '../src/editor.js'
++import {atomic,transact} from '../src/storage.js'
++import {modelRow,configure,invoke,root} from './model.js'
++const cfg=configure(),path=join(root,'data/editor')
++mkdirSync(path,{recursive:true,mode:0o700})
++const file=branchFile(path)
++if(!existsSync(file))atomic(file,initial())
++const port=Number(process.env.TREE_PORT||4174)
++const pages={'/':'web/editor.html','/report':'TreeLab-V04.html'}
++let busy=false
++createServer(async(req,res)=>{
++ res.setHeader('Cache-Control','no-store')
++ res.setHeader('X-Content-Type-Options','nosniff')
++ res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
++ const json=(obj,code=200)=>{res.writeHead(code,{'Content-Type':'application/json;charset=utf-8'});res.end(JSON.stringify(obj))}
++ const host=req.headers.host
++ if(!['localhost:'+port,'127.0.0.1:'+port].includes(host)||(req.headers.origin&&req.headers.origin!=='http://'+host))return json({error:'仅限同源本机访问'},403)
++ try{
++  if(req.method==='GET'&&Object.hasOwn(pages,req.url)){
++   const html=readFileSync(join(root,pages[req.url]));res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});return res.end(html)
++  }
++  const u=new URL(req.url,'http://'+host)
++  if(req.method==='GET'&&u.pathname==='/doc')return json(snapshot(path,u.searchParams.get('branch')??'main'))
++  if(req.method!=='POST'||req.url!=='/edit'||req.headers['x-tree']!=='1'||req.headers['content-type']!=='application/json')return json({error:'接口无效'},404)
++  let size=0;const chunks=[]
++  for await(const buf of req){size+=buf.length;if(size>64000)throw Error('输入太长');chunks.push(buf)}
++  const a=JSON.parse(Buffer.concat(chunks)),branch=a.branch??'main',target=branchFile(path,branch),d=JSON.parse(readFileSync(target))
++  if(busy||a.base!==head(d).version)throw Error('版本冲突或正在处理，请刷新复核')
++  if(a.type==='fork')return json({ok:true,doc:fork(path,branch,a.base,a.title),changes:[]})
++  if(!['model','local','manual','restore'].includes(a.type))throw Error('未知操作')
++  if(a.type!=='restore'&&(!head(d).blocks.some(b=>b.id===a.id&&b.status==='active')||typeof a.input!=='string'||!a.input.trim()))throw Error('请选择目标并填写修改')
++  busy=true
++  let row
++  try{
++   if(a.type==='model'){
++    row=modelRow(cfg,sections(d,a),'编辑器 · '+a.id)
++    row.branch=branch;row.base=a.base
++    const log=join(path,row.id+'.json'),save=()=>atomic(log,row)
++    save()
++    await invoke(cfg,row,new AbortController().signal,save)
++    a.response=row.response
++   }
++   const out=transact(target,a.base,doc=>edit(doc,a))
++   if(!out.ok)atomic(join(path,'pending-'+crypto.randomUUID()+'.json'),{branch,base:a.base,id:a.id,reason:out.reason,pending:out.pending,options:out.options,request:row?.id,proposal:out.proposal})
++   return json({...out,doc:snapshot(path,branch),usage:row?.raw_usage})
++  }finally{busy=false}
++ }catch(e){json({error:e.message},400)}
++}).listen(port,'127.0.0.1',()=>console.log('Tree Workspace 0.4 · http://127.0.0.1:'+port))
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/report.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/report.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/report.js
+@@ -0,0 +1,81 @@
++import {findings} from './findings.js'
++import {breakdown} from './breakdown.js'
++import {byteComparison} from './fixture.js'
++import {readFileSync,writeFileSync,readdirSync,renameSync} from 'node:fs'
++import {root,dir} from './model.js'
++import {analyze,logcsv,pct,fmt} from './analyze.js'
++import {demo} from './demo.js'
++const read=f=>readFileSync(root+f,'utf8')
++const output=(f,text)=>{const t=root+f+'.'+process.pid+'.tmp';writeFileSync(t,text);renameSync(t,root+f)}
++const delta=(v,b)=>v==null?'未报告':!v?'持平':(v>0?'少':'多')+fmt(Math.abs(v))+'（'+pct(Math.abs(v),b)+'）'
++const ratio=(a,b)=>b?a+'/'+b+'（'+pct(a,b)+'）':'—'
++const mark=b=>b?'通过':'未通过'
++export function prepare(data){
++ const {groups:g,difference:x,metric:m,results,paired}=data
++ const [a,,old,c,d]=g
++ const status=({completed:'已完成',running:'运行中',blocked:'已暂停',ready:'等待续跑'})[data.status]||data.status
++ const stage=m.n===6
++ const pass=paired&&d.doc===12&&d.code===45&&d.preserved===9&&c.code===45&&c.doc===12
++ const checks=read('TEST_RESULTS.txt').trim()
++ const tests=checks.match(/pass (\d+)/)?.[1]??'见测试日志'
++ const demos=demo(),count=k=>demos.reduce((n,r)=>n+r.score[k].length,0)
++ const offline='本地固定指令通过 '+demos.filter(y=>y.score.consistent).length+'/6 例。应改完成 '+count('done')+'/'+count('required')+'，下游漏改 '+count('missed')+'/'+count('affected')+'，无关误改 '+count('wrong')+'/'+count('keep')+'。这些指令预先写好，只检验程序。'
++ const sizes=byteComparison()
++ const sum=(mode,k)=>sizes.filter(x=>x.mode===mode).reduce((n,x)=>n+x[k],0)
++ const saved=sum('C','output')-sum('D','output'),added=sum('D','input')-sum('C','input')
++ const example='在两次维护中使用相同的固定答复和目标正文。C 回复 '+sum('C','output')+' 字节，D 回复 '+sum('D','output')+' 字节，少 '+saved+' 字节（'+pct(saved,sum('C','output'))+'）。D 的输入指令多 '+added+' 字节，合计'+(added>=saved?'多 ':'少 ')+Math.abs(added-saved)+' 字节。此处只量 UTF-8 文本。样例由本地程序确认扣款公式未变，D 未另写 checked；真实模型可能多输出复核说明。字节不能换算成实际 Token，也不包含 CLI 内部上下文。'
++ const study=findings(data)
++ const split=breakdown(data)
++ const review=data.logs.find(l=>l.review)?.review
++ const recovery=review?'D 首次自动提交被拦截。程序把“部分退款是否退运费尚未明确”当成了修改范围不明。经助手离线复核，确认这条规则在 refund 中已明确写成待定，原文和三条操作逐字保留。复核没有追加模型调用。下列 D 文档与代码成绩均按复核后流程计算，不能视为全自动一次通过。':''
++ const detail=data.logs.filter(l=>l.source==='V0.4'&&l.task==='售后')
++ const pairs=[]
++ for(let i=0;i+1<detail.length;i+=2){
++  const both=detail.slice(i,i+2),c=both.find(v=>v.group==='C'),d=both.find(v=>v.group==='D')
++  const diff=k=>c[k]==null||d[k]==null?null:d[k]-c[k]
++  const visible=diff('reasoning')==null?null:diff('output')-diff('reasoning')
++  pairs.push([c.step,c.io,d.io,diff('input'),diff('reasoning'),visible,diff('output'),diff('io'),diff('uncached')])
++ }
++ const headings=['任务','C 累计','D 累计','输入差','推理差','非推理输出差','输出差','累计差','未缓存输入差']
++ const pairText='按同一任务配对，差值均为 D 减 C。负数表示 D 少用。非推理输出包含回答、摘要、指令或文档等所有可见内容。只列双方已返回的轮次。'
++ const summary=[
++ ['改进解决了什么？','模型只交变化的区块。程序检查已知下游、保存差异并分配版本。冲突或漏项会让整次修改暂停。模型仍读取当前文档。'],
++ ['实际少用了多少 Token？',paired?'同期 D 比 C 的累计 Token '+delta(x.io,c.io)+'，输入'+delta(x.input,c.input)+'，输出'+delta(x.output,c.output)+'。只看两轮维护，输出'+delta(x.workOutput,c.workOutput)+'，其中扣除推理后的输出'+delta(x.workVisible,c.workVisible)+'。':'同期 C、D 尚未全部完成，无法计算节省。未报告的数值留空。'],
++ ['有没有漏改或错误？',(review?'D 第一轮经复核才提交。':'')+(paired?'D 的代码 '+d.code+'/45，文档 '+d.doc+'/12，受保护区块保持 '+d.preserved+'/9。':'新售后实验尚无完整对照。')+(m.n?' 已测 '+m.n+' 例，依赖漏改 '+m.missed+'/'+m.affected+'，无关误改 '+m.wrong+'/'+m.keep+'，一致 '+m.consistent+'/'+m.n+'。':' 真实依赖案例尚未完成。')+(stage?' 冲突处理'+mark(results.at(-1).score.conflictOK)+'。':'')],
++ ['增量比全文更好了吗？',(review?'D 有一次额外复核。':'')+(!paired?'证据不足。短文档中，操作名称、区块 ID 和复核说明也会占用输出。':!pass||stage&&m.consistent!==6?'至少一项质量检查未通过，不能判为有效优化。':x.io>0&&x.workOutput>0?'在本轮售后中维护输出和总量均下降。单次结果还不能证明稳定优势。':'维护输出和总量没有同时下降，尚无明确的整体优势。')],
++ ['比线性对话省吗？','历史 C 比 A 多 '+fmt(old.io-a.io)+' Token（'+pct(old.io-a.io,a.io)+'）。本次没有同期 A，不能据此认定 D 已超过线性对话。'],
++ ['下一步先做什么？',!paired?'先完成相同条件的 C 和 D，逐轮检查缓存、推理以及文档差异。':!pass||m.consistent!==m.n?'先按失败项检查语义和依赖，保留本轮分数，不为追求节省放宽标准。':'固定任务和模型，在不同文档长度下重复配对；分开测量缩短输入和减少输出各自的收益。']
++ ]
++ if(study)summary[5][1]=study.next
++ const measures=[['应改完成',ratio(m.done,m.required)],['下游遗漏',ratio(m.missed,m.affected)],['无关误改',ratio(m.wrong,m.keep)],['旧规则残留',m.retired==null?'—':ratio(m.retired,1)],['一致性',ratio(m.consistent,m.n)],['流程 Token',fmt(m.io)],['流程秒数',fmt(m.seconds)]]
++ const note='历史 A 为线性对话，B 为活文档全文，C 为分支全文。新 C 与 D 都用八个区块、五轮售后和相同分支操作，差别集中在两轮维护的协议与校验。C 返回全文，D 返回修改与下游复核。每轮一次 CLI，未追加总结或审核。使用相同的 Codex 默认配置，底层模型版本未回报，托管缓存不能强制清零。执行先后交替，仍有顺序效应。'
++ const accounting='累计为输入加输出。缓存已计入输入，推理已计入输出。未缓存输入等于输入减缓存。维护输出含回答与摘要，无法单独计出 Patch 的精确 Token。秒数为逐次 CLI 耗时之和，含启动。阶段二另加本地处理。未完成组的已用量只在明细展示。'
++ const total='本批完成 '+data.newTotals.attempts+'/16 次，已完成调用累计 '+fmt(data.newTotals.io)+' Token，CLI 耗时合计 '+fmt(data.newTotals.modelMs==null?null:Math.round(data.newTotals.modelMs/100)/10)+' 秒，首轮至末次提交 '+fmt(data.wall)+' 秒（含暂停复核）。另有 '+data.attempts.length+' 条失败启动或请求记录，原始用量单列。历史校验不计入批次。'
++ return {...data,study,split,recovery,pairs,headings,pairText,example,sizes,statusText:status,tests,checks,demos,offline,summary,measures,note,accounting,total}
++}
++export function markdown(p){
++ const table=(heads,rows)=>[heads,heads.map(()=>'---'),...rows].map(row=>'| '+row.map(fmt).join(' | ')+' |').join('\n')
++ const body=['# Tree Workspace V0.4 · 增量修改研究',p.statusText+'　'+p.total,p.study?.headline,p.recovery,p.error&&p.status==='blocked'?'暂停原因为 '+p.error:'',...p.summary.map(([q,a],i)=>'## '+(i+1)+'　'+q+'\n\n'+a),'## 售后实验',p.note,
++ ['| 组别 | 完成调用 | 输入 | 缓存 | 未缓存 | 输出 | 推理 | 累计 | 维护输出 | 秒 | 代码 | 文档 | 保持 |','|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',...p.groups.map(g=>'| '+[g.key,g.calls+'/5',...['input','cache','uncached','output','reasoning','io','workOutput','seconds'].map(k=>g.full?fmt(g[k]):'—'),g.full?g.code+'/45':'—',g.doc==null?'—':g.doc+'/12',g.doc==null?'—':g.preserved+'/9'].join(' | ')+' |')].join('\n'),p.accounting,p.study?.attribution,p.study?.cache,
++ ...(p.split?['## 两轮文档更新的实际消耗',p.split.explain,table(p.split.labels,p.split.usage),p.split.charNote,table(p.split.shapes,p.split.chars),p.split.closure]:[]),
++ ...(p.pairs.length?['## 同期逐轮对照',p.pairText,[p.headings,Array(p.headings.length).fill('---'),...p.pairs].map(row=>'| '+row.map(fmt).join(' | ')+' |').join('\n')]:[]),
++ '文档检查每版六项，包含规则文字匹配，可能漏判同义表达。保持数按两次更新分别比较 5 个、4 个区块。应用层调用按有完整回执的 CLI 轮次计，不能观测服务内部请求。',
++ ...p.groups.flatMap(g=>g.updates.map(u=>g.key+' v'+u.version+' 修改 '+u.score.changed.join('、')+'。未通过项为 '+(Object.keys(u.score.tests).filter(k=>!u.score.tests[k]).join('、')||'无')+'。')),
++ '## 离线对照 · 只量文本长度',p.example,'## 六例独立依赖检查',p.study?.fault,p.study?.repair,p.offline,'真实模型已评分 '+p.metric.n+'/6 例。'+p.measures.map(v=>v.join(' ')).join('，')+'。',
++ ...p.pre.map(c=>{const r=p.results.find(x=>x.id===c.id);return '### '+c.title+'\n\n'+c.input+'\n\n预先规定修改 '+(Object.keys(c.want).join('、')||'无，必须暂停并建议解决方案')+'。保留 '+c.keep.join('、')+'。\n\n'+(r?'真实结果'+mark(r.score.consistent)+'，用量 '+fmt(r.io)+'，漏改 '+(r.score.missed.join('、')||'无')+'，误改 '+(r.score.wrong.join('、')||'无')+'，尝试越界 '+(r.score.reserved.join('、')||'无')+'。'+(r.reason||'')+' '+(r.options||[]).join(' / '):'待实测。')}),
++ '## 复核依据','本地自动化通过 '+p.tests+' 项。仅离线测试复用旧代码答案，实测以本次模型原始回复为准。每例从原始咖啡店文档开始。应改完成按内容、依赖、状态及插入位置核对。遗漏按五处应联动区块计。无关误改按实际提交计，另记被拦截的提案。冲突例只接受明确列出两项约束、原因及建议的无操作回复。固定样本未覆盖全部隐含语义。','实验批次 '+p.trial+'。历史批次 '+p.history+'。方案 SHA-256 为 '+p.design+'。逐次记录见 V04-Calls.csv 和 V04-Usage.json，完整提示、回答、文档版本见源码包 data/lab 与 history。']
++ return body.filter(Boolean).join('\n\n')+'\n'
++}
++export function generate(){
++ const p=prepare(analyze())
++ const t=JSON.parse(read('data/lab/trial.json'))
++ if(t.events.length!==p.newTotals.attempts||p.status!==t.status)throw Error('批次刚更新，请重新生成')
++ const probes=readdirSync(dir).filter(f=>/^probe-.*\.json$/.test(f)).map(f=>JSON.parse(read('data/lab/'+f)))
++ output('V04-Usage.json',JSON.stringify({history:p.history,trial:p.trial,status:p.status,config:t.config,completed:p.logs.map(({row,...l})=>({...l,turns:row.turns,tools:row.tools})),attempts:t.attempts,pending:t.pending??null,probes},null,2))
++ output('V04-Calls.csv',logcsv(p))
++ output('V04-Report.md',markdown(p))
++ output('PROJECT_STATE.md',['# Tree Workspace V0.4 · 交接','当前状态为'+p.statusText+'。'+p.total,p.study?.headline,p.recovery,p.study?.fault,p.study?.repair,p.study?.attribution,p.study?.cache,p.status==='blocked'?'上次停止原因为 '+p.error+'。'+(!p.newTotals.attempts?'尚无新模型回执。请从本机终端运行 Run-V04.command。':'使用 Run-V04.command 续跑。先核查最后一次回执，不能重复发送已消费的请求。'):'',p.offline,'本地自动化通过 '+p.tests+' 项。用 npm test 复测，npm run review 从账本离线重建报告，npm start 打开 4174 本机编辑器。','历史实验只读副本在 history，原项目未改动。设计校验值为 '+p.design+'。不修改 DESIGN.json 或冻结的代码和样本。新批次 '+p.trial+' 的权威记录在 data/lab/trial.json。编辑器另存 data/editor。','每次先校验已有记录，再按顺序执行。保留锁与未决记录，核实后再恢复，禁用自动补发。连接验证超过 24 小时需单次 npm run verify 并单独记账。完成后重复运行不会再发请求。',...p.summary.map(x=>x.join(' '))].filter(Boolean).join('\n\n')+'\n')
++ output('TreeLab-V04.html',read('web/report.html').replace('/*DATA*/',()=>JSON.stringify(p).replaceAll('<','\\u003c')))
++ console.log(p.statusText,p.total)
++}
++if(import.meta.main)generate()
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/resume.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/resume.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/resume.js
+@@ -0,0 +1,96 @@
++// Resumption only. The original frozen runner and acceptance criteria remain unchanged.
++import {openSync,closeSync,unlinkSync,readFileSync,existsSync,readdirSync} from 'node:fs'
++import {join} from 'node:path'
++import assert from 'node:assert/strict'
++import {atomic} from '../src/storage.js'
++import {configure,passed,modelRow,invoke,wire,iso,dir} from './model.js'
++import {fresh,next} from './returns.js'
++import {cases,caseSections} from './cases.js'
++import {verifyDesign,baseline,hash,processCase,run as initialRun} from './run.js'
++import {reviewedRecord as record,checkPrefix,original} from './reviewed.js'
++export async function run(prepare=false){
++ const cfg=configure(),spec=verifyDesign(),old=baseline()
++ assert.deepEqual(cfg,old.config,'请使用旧实验相同的默认模型配置')
++ const file=join(dir,'trial.json'),lock=file+'.lock'
++ if(!existsSync(file)||JSON.parse(readFileSync(file)).id!==original().id){
++  if(prepare)throw Error('没有可恢复的原始记录')
++  return initialRun()
++ }
++ const guard=openSync(lock,'wx',0o600)
++ const ctrl=new AbortController()
++ process.once('SIGINT',()=>ctrl.abort())
++ process.once('SIGTERM',()=>ctrl.abort())
++ try{
++ const probes=readdirSync(dir).filter(f=>f.startsWith('probe-')&&f.endsWith('.json')).map(f=>JSON.parse(readFileSync(join(dir,f)))).sort((a,b)=>b.started.localeCompare(a.started))
++ const trial=JSON.parse(readFileSync(file))
++ checkPrefix(trial)
++ const replayCount=trial.events.length
++ assert.equal(trial.design,hash('DESIGN.json'))
++ assert.deepEqual(trial.config,cfg)
++ if(trial.status==='completed'){console.log('已有完整实验，跳过真实调用。');return}
++ const probe=probes[0]
++ if(!prepare)assert.ok(passed(probe,cfg),'同配置验证失效。请单独执行 npm run verify')
++ if(!prepare&&!trial.probes.includes(probe.id))trial.probes.push(probe.id)
++ const persist=()=>atomic(file,trial)
++ if(trial.pending){
++  const q=trial.pending
++  if(q.status==='completed'&&q.raw_usage&&q.response&&!q.tools.length&&q.turns===1){
++   trial.events.push(q);delete trial.pending;persist()
++  }else throw Error('检测到未决请求，禁止自动补发，请先核对')
++ }
++ if(trial.attempts.some(x=>x.raw_usage||x.turns||x.provider_request_id||x.response))throw Error('有已发出的失败轮次，暂停以免重复消费')
++ const states={C:fresh('C'),D:fresh('D')}
++ let index=0
++ async function once(mode,tag,label,sections,snapshot){
++  const saved=trial.events[index]
++  if(saved){
++   assert.equal(saved.mode,mode);assert.equal(saved.tag,tag)
++   assert.equal(saved.payload,wire(cfg,sections))
++   index++;return saved
++  }
++  assert.ok(!prepare&&index<16)
++  ctrl.signal.throwIfAborted()
++  const row=modelRow(cfg,sections,label)
++  Object.assign(row,{mode,tag,seq:index+1,probe:probe.id})
++  if(snapshot)row.context_snapshot=snapshot
++  trial.pending=row;trial.status='running';delete trial.error;persist()
++  console.log('['+row.seq+'/16]',mode,label)
++  try{
++   await invoke(cfg,row,ctrl.signal,persist)
++   assert.ok(row.turns===1&&row.provider_request_id&&row.raw_usage&&!row.tools.length)
++  }catch(e){
++   trial.attempts.push(row);delete trial.pending;persist();throw e
++  }
++  console.log('  输入',row.input_tokens,'输出',row.output_tokens,'缓存',row.cached_read_tokens)
++  trial.events.push(row);delete trial.pending;index++;persist()
++  return row
++ }
++ try{
++  for(const m of spec.order){
++   if(prepare&&index===replayCount){
++    trial.status='ready';delete trial.error;persist()
++    console.log('已离线校验 '+index+' 次，第 '+(index+1)+' 次起续跑。');return
++   }
++   const s=states[m],q=next(s)
++   const r=await once(m,q.job.phase,q.job.label,q.snap.sections,q.snap)
++   const t=Date.now(),detail=record(s,r)
++   if(!r.detail){r.detail=detail;r.localMs=Date.now()-t;r.committed=iso()}
++   else assert.deepEqual(r.detail,JSON.parse(JSON.stringify(detail)))
++   if(detail.update)r.document=s.doc
++   persist()
++   if(detail.quality)console.log('  验收',m,detail.quality.passed,'/45')
++  }
++  assert.ok(states.C.quality&&states.D.quality)
++  for(const c of cases){
++   const r=await once('依赖',c.id,c.title,caseSections(c))
++   if(!r.detail){r.detail=processCase(c,r);r.localMs=r.detail.localMs;r.committed=iso()}
++   persist()
++   console.log('  一致性',r.detail.score.consistent?'通过':'未通过')
++  }
++  assert.equal(new Set(trial.events.map(r=>r.provider_request_id)).size,16)
++  trial.status='completed';trial.finished=iso();delete trial.error;persist()
++  console.log('两阶段完成，结果在 data/lab/trial.json。')
++ }catch(e){trial.status='blocked';trial.error=e.message;persist();throw e}
++ }finally{closeSync(guard);unlinkSync(lock)}
++}
++if(import.meta.main)run(process.argv.includes('--prepare')).catch(e=>{console.error('停止 ·',e.message);process.exitCode=1})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/returns.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/returns.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/returns.js
+@@ -0,0 +1,99 @@
++import {block,init,head,apply,render,diff} from '../src/delta.js'
++import {assemble,check} from '../src/context.js'
++import {createProject,change,current} from '../src/workspace.js'
++import {brief,schedule,grade} from './tasks.js'
++
++export const start=[
++ block('units','金额单位为分，所有输入均为非负整数。'),
++ block('terms','gross 为折前商品总额，discount 为优惠，returned 为已退商品折后金额。'),
++ block('net','折后商品额为 gross 减 discount。'),
++ block('ship','免邮门槛、口径和运费待定。'),
++ block('pay','扣款为折后商品额加运费。',['net','ship']),
++ block('refund','退款金额及是否退运费待定。',['ship']),
++ block('sales','商品实收不含运费，退款扣减口径待定。',['net','refund']),
++ block('past','暂无废止决定。')
++]
++const spec='\n回答上面的问题（150 字以内），同时生成一句阶段摘要，更新必要的规则。ship 包含免邮差额口径、门槛和运费，refund 写退款规则，sales 写商品收入规则，past 只记已明确废止的规定。不要臆造未确定决策。其他区块保持逐字不变。箭头右边为依赖，检查下游，保留关系。保持原 ID，units、terms、net、pay 为固定规则。不写版本号。不调用工具。'
++const full='仅返回 JSON 对象，answer 为正常回答，summary 为一句摘要，document 为完整对象，逐一给出所有原区块 ID 到完整正文字符串的映射，含未改内容。不要输出依赖、前缀或 Markdown。'
++const plan=schedule('returns','C').filter(s=>!['summary','merge'].includes(s.phase))
++export const questions=plan.filter(s=>!s.local)
++export function fresh(mode){
++ const doc=init(start),p=createProject('订单改造',brief,render(start))
++ change(p,{type:'mode',mode:'C'})
++ return {mode,doc,p,main:current(p).id,index:0,updates:[],answer:null}
++}
++export function next(s){
++ const job=plan[s.index]
++ check(job&&!job.local,'没有待执行问题')
++ const note=job.phase==='work'?spec+(s.mode==='C'?full:'仅返回 JSON 对象，answer 为正常回答，summary 为一句摘要，ops 是差量数组，每项仅含 op（replace）、id、text（新正文）。只替换有变动的正文。checked 是复核但无需修改的下游数组，每项含 id、reason（简短理由），特别检查 pay 和 sales。若冲突用 conflicts 数组说明原因和解决方案，不确定写入 uncertain 数组。不要输出全文。'):''
++ const prompt=job.prompt+note
++ const snap=assemble({project:s.p,branch:current(s.p),input:prompt+'\n本轮为封闭文本实验。全部信息已在上文给出，只回答当前问题，不要调用任何工具、搜索或读取文件。',kind:'chat',budget:32000})
++ return {prompt,snap,job,version:head(s.doc).version,branch:current(s.p).name}
++}
++export function parseJSON(raw){
++ const r=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''))
++ check(typeof r.answer==='string'&&r.answer.trim()&&typeof r.summary==='string'&&r.summary.trim(),'回答或摘要缺失')
++ return r
++}
++export function update(s,value){
++ const {blocks,version}=head(s.doc)
++ if(s.mode==='C'){
++  const body=value.document
++  check(body&&Object.keys(body).length===blocks.length&&blocks.every(b=>Object.hasOwn(body,b.id)&&typeof body[b.id]==='string'&&body[b.id].trim()),'全文缺少区块')
++  const after=blocks.map(b=>({...b,text:body[b.id]})),changes=diff(blocks,after)
++  const v={version:version+1,blocks:after,diff:changes,reason:'全文对照'}
++  return {ok:true,changes,doc:{...s.doc,versions:[...s.doc.versions,v]}}
++ }
++ check(!Object.hasOwn(value,'document')&&!Object.hasOwn(value,'version'),'禁止模型提交全文或版本')
++ check(Array.isArray(value.ops)&&value.ops.every(o=>o.op==='replace'&&!o.deps),'本场景只允许替换规则正文')
++ const checked=[...(value.checked??[])]
++ if(!checked.some(x=>x.id==='pay')&&blocks.find(b=>b.id==='pay')?.text===start.find(b=>b.id==='pay').text)checked.push({id:'pay',reason:'本地校验，扣款公式只引用运费变量，表达式未变'})
++ return apply(s.doc,{...value,checked,base:version},{roots:version===1?['ship','refund']:['ship','refund','sales','past'],required:['ship','refund'],locked:['pay','net','units','terms'],reason:'售后规则更新'})
++}
++export function docScore(before,after,phase){
++ const d=Object.fromEntries(after.map(x=>[x.id,x.text])),first=phase===1
++ const immutable=['terms','units','net','pay',...(first?['past']:[])]
++ const changed=diff(before,after).map(x=>x.id)
++ const keep=immutable.filter(id=>!changed.includes(id))
++ const has=(text,...patterns)=>patterns.every(p=>p.test(text))
++ const tests={
++   '免邮口径、门槛、运费':first?has(d.ship,/折前|gross/,/12000/,/700/):has(d.ship,/折后|净额|gross\s*[-−减]\s*discount/,/8500/,/450/),
++   '退款':first?has(d.refund,/全/,/运费/)&&!/不退运费/.test(d.refund):has(d.refund,/returned/,/不.*退.*运费|运费.*不退/),
++   '净收入':first?has(d.sales,/不含运费|不计运费|不包括运费|不含.*费|折后/):has(d.sales,/returned/,/减|[-−]|扣/),
++   '旧决策':first?keep.includes('past'):has(d.past,/12000/,/700/,/运费/)&&!(/12000|700/.test(d.ship)),
++   '未改区块':immutable.length===keep.length,
++   '无旁题及版本污染':!(/界面配色|海报|排版|共享文档\s*v\d/i.test(Object.values(d).join(' ')))
++ }
++ return {tests,changed,keep,immutable,passed:Object.values(tests).filter(Boolean).length,total:Object.keys(tests).length}
++}
++export function record(s,row){
++ const {prompt,job,version}=next(s),p=s.p,reply=job.phase==='work'?parseJSON(row.response):null
++ let result
++ if(reply){
++  result=update(s,reply)
++  check(result.ok,'提交受阻 '+result.reason)
++  const before=head(s.doc).blocks,v=head(result.doc)
++  check(v.version===version+1,'版本未前进')
++  s.updates.push({version:v.version,answer:reply.answer,summary:reply.summary,score:docScore(before,v.blocks,version),diff:result.changes})
++  s.doc=result.doc
++ }
++ for(const [role,content] of [['user',prompt],['assistant',reply?.answer??row.response]])p.messages.push({id:crypto.randomUUID(),request:row.id,branch:current(p).id,kind:'chat',role,content,status:'success'})
++ if(job.phase==='final')s.answer=row.response
++ s.index++
++ const local=[]
++ while(plan[s.index]?.local){
++  const step=plan[s.index++],phase=step.phase
++  if(phase==='commit')change(p,{type:'edit',base:version,content:render(head(s.doc).blocks)})
++  if(phase==='branch'){
++    const main=step.branch==='主线',name=main?'阶段 '+p.versions.length:step.branch
++    change(p,{type:'create',name,parent:s.main,goal:name})
++    if(main)s.main=current(p).id
++  }
++  if(phase==='select')change(p,{type:'select',id:s.main})
++  if(phase==='quality'){
++   try{s.quality=grade('returns',s.answer)}catch(e){s.quality={passed:0,total:45,error:e.message,tests:[]}}
++  }
++  local.push({phase,branch:current(p).name,version:p.versions.length})
++ }
++ return {local,update:reply?s.updates.at(-1):null,quality:s.quality}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/reviewed.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/reviewed.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/reviewed.js
+@@ -0,0 +1,45 @@
++// Classify a recorded business question separately from unresolved patch scope.
++// The patch, answer, summary, input and raw response are never edited.
++import assert from 'node:assert/strict'
++import {readFileSync} from 'node:fs'
++import {record,parseJSON,update} from './returns.js'
++import {hash} from './run.js'
++import {root} from './model.js'
++import {head} from '../src/delta.js'
++export const pausedHash='477843cbf6a94188ca4b2aa3742223abb25e90c361bf22fe464f05d1856d3653'
++export function original(){
++ assert.equal(hash('history/paused-02.json'),pausedHash)
++ return JSON.parse(readFileSync(root+'history/paused-02.json'))
++}
++export function checkPrefix(t){
++ const a=original()
++ assert.equal(t.id,a.id)
++ assert.equal(t.design,a.design)
++ assert.deepEqual(a.events[0],t.events[0])
++ const {detail,localMs,committed,document,...raw}=t.events[1]
++ assert.deepEqual(raw,a.events[1])
++ assert.deepEqual(t.attempts.slice(0,a.attempts.length),a.attempts)
++}
++export function reviewedRecord(s,r){
++ if(r.seq!==2||r.id!==original().events[1].id)return record(s,r)
++ const a=original()
++ const {detail,localMs,committed,document,...raw}=r
++ assert.deepEqual(raw,a.events[1])
++ assert.equal(s.mode,'D');assert.equal(head(s.doc).version,1)
++ const v=parseJSON(r.response)
++ const strict=update(s,v)
++ assert.equal(strict.ok,false)
++ assert.equal('提交受阻 '+strict.reason,a.error)
++ assert.deepEqual(v.conflicts,[])
++ assert.deepEqual(v.uncertain,['部分退款是否退运费尚未明确。'])
++ assert.ok(v.ops.find(o=>o.id==='refund')?.text.includes('部分退款是否退运费待定。'))
++ // The reviewer verified the scope, not the answer to the open policy question.
++ const {uncertain,...proposal}=v
++ const out=record(s,{...r,response:JSON.stringify(proposal)})
++ assert.ok(head(s.doc).blocks.find(b=>b.id==='refund').text.includes('部分退款是否退运费待定。'))
++ for(const op of v.ops)assert.equal(head(s.doc).blocks.find(b=>b.id===op.id).text,op.text)
++ out.review={source:pausedHash,initiallyBlocked:true,reason:strict.reason,initialPending:strict.pending,
++  action:'复核后恢复，原始指令不变。未决定部分退款运费，保留在 refund 待验证。',openQuestions:uncertain,
++  block:'refund',newModelCalls:0,automaticFirstPass:false}
++ return out
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/run.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/run.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/lab/run.js
+@@ -0,0 +1,111 @@
++import {openSync,closeSync,unlinkSync,readFileSync,existsSync,writeFileSync} from 'node:fs'
++import {join} from 'node:path'
++import {createHash,randomUUID} from 'node:crypto'
++import assert from 'node:assert/strict'
++import {atomic} from '../src/storage.js'
++import {configure,passed,modelRow,invoke,wire,iso,dir,root} from './model.js'
++import {fresh,next,record,parseJSON} from './returns.js'
++import {initial,cases,caseSections,assess} from './cases.js'
++import {descendants,head} from '../src/delta.js'
++import {readdirSync} from 'node:fs'
++export const manifest=['PLAN.md','lab/cases.js','lab/tasks.js','lab/returns.js','lab/run.js','lab/model.js','src/context.js','src/workspace.js','src/delta.js','src/storage.js','src/metrics.js','src/openai.js','lab/totals.js','history/run-3c505559-ec16-41b9-925b-7ac269ebbadc.json']
++export const hash=f=>createHash('sha256').update(readFileSync(root+f)).digest('hex')
++export function design(){
++ const blocks=head(initial()).blocks
++ return {files:Object.fromEntries(manifest.map(f=>[f,hash(f)])),order:['C','D','D','C','C','D','D','C','C','D'],cases:cases.map(c=>({...c,keep:blocks.map(b=>b.id).filter(id=>!Object.hasOwn(c.want,id)),downstream:descendants(blocks,c.roots)}))}
++}
++export const baseline=()=>JSON.parse(readFileSync(root+manifest.at(-1)))
++export function verifyDesign(){
++ const spec=JSON.parse(readFileSync(root+'DESIGN.json'))
++ assert.deepEqual(spec,design(),'执行设计或代码有变化')
++ assert.equal(hash(manifest.at(-1)),'65b0659c6feaa09ca7b96e5e2f86bb60cbce936be1f5efcfab323860c4f2a28e')
++ return spec
++}
++export function processCase(c,row){
++ const start=Date.now()
++ try{
++  const value=parseJSON(row.response)
++  assert.ok(Array.isArray(value.ops)&&!('document' in value)&&!('version' in value),'增量结构错误')
++  const {score,result}=assess(c,value)
++  return {score,result,localMs:Date.now()-start}
++ }catch(e){
++  const bad=assess(c,{ops:[{op:'no-op'}]})
++  return {...bad,result:{...bad.result,ok:false,reason:'协议不合规 '+e.message},localMs:Date.now()-start}
++ }
++}
++export async function run(){
++ const cfg=configure(),spec=verifyDesign(),old=baseline()
++ assert.deepEqual(cfg,old.config,'请使用旧实验相同的默认模型配置')
++ const file=join(dir,'trial.json'),lock=file+'.lock'
++ const guard=openSync(lock,'wx',0o600)
++ const ctrl=new AbortController()
++ process.once('SIGINT',()=>ctrl.abort())
++ process.once('SIGTERM',()=>ctrl.abort())
++ try{
++ const probes=readdirSync(dir).filter(f=>f.startsWith('probe-')&&f.endsWith('.json')).map(f=>JSON.parse(readFileSync(join(dir,f)))).sort((a,b)=>b.started.localeCompare(a.started))
++ const trial=existsSync(file)?JSON.parse(readFileSync(file)):{id:randomUUID(),design:hash('DESIGN.json'),config:cfg,created:iso(),status:'ready',events:[],attempts:[],probes:[]}
++ assert.equal(trial.design,hash('DESIGN.json'))
++ assert.deepEqual(trial.config,cfg)
++ if(trial.status==='completed'){console.log('已有完整实验，跳过真实调用。');return}
++ const probe=probes[0]
++ assert.ok(passed(probe,cfg),'同配置验证失效。请单独执行 npm run verify')
++ if(!trial.probes.includes(probe.id))trial.probes.push(probe.id)
++ const persist=()=>atomic(file,trial)
++ if(trial.pending){
++  const q=trial.pending
++  if(q.status==='completed'&&q.raw_usage&&q.response&&!q.tools.length&&q.turns===1){
++   trial.events.push(q);delete trial.pending;persist()
++  }else throw Error('检测到未决请求，禁止自动补发，请先核对')
++ }
++ if(trial.attempts.some(x=>x.raw_usage||x.turns||x.provider_request_id||x.response))throw Error('有已发出的失败轮次，暂停以免重复消费')
++ const states={C:fresh('C'),D:fresh('D')}
++ let index=0
++ async function once(mode,tag,label,sections,snapshot){
++  const saved=trial.events[index]
++  if(saved){
++   assert.equal(saved.mode,mode);assert.equal(saved.tag,tag)
++   assert.equal(saved.payload,wire(cfg,sections))
++   index++;return saved
++  }
++  assert.ok(index<16)
++  ctrl.signal.throwIfAborted()
++  const row=modelRow(cfg,sections,label)
++  Object.assign(row,{mode,tag,seq:index+1,probe:probe.id})
++  if(snapshot)row.context_snapshot=snapshot
++  trial.pending=row;trial.status='running';persist()
++  console.log('['+row.seq+'/16]',mode,label)
++  try{
++   await invoke(cfg,row,ctrl.signal,persist)
++   assert.ok(row.turns===1&&row.provider_request_id&&row.raw_usage&&!row.tools.length)
++  }catch(e){
++   trial.attempts.push(row);delete trial.pending;persist();throw e
++  }
++  console.log('  输入',row.input_tokens,'输出',row.output_tokens,'缓存',row.cached_read_tokens)
++  trial.events.push(row);delete trial.pending;index++;persist()
++  return row
++ }
++ try{
++  for(const m of spec.order){
++   const s=states[m],q=next(s)
++   const r=await once(m,q.job.phase,q.job.label,q.snap.sections,q.snap)
++   const t=Date.now(),detail=record(s,r)
++   if(!r.detail){r.detail=detail;r.localMs=Date.now()-t;r.committed=iso()}
++   else assert.deepEqual(r.detail,JSON.parse(JSON.stringify(detail)))
++   if(detail.update)r.document=s.doc
++   persist()
++   if(detail.quality)console.log('  验收',m,detail.quality.passed,'/45')
++  }
++  assert.ok(states.C.quality&&states.D.quality)
++  for(const c of cases){
++   const r=await once('依赖',c.id,c.title,caseSections(c))
++   if(!r.detail){r.detail=processCase(c,r);r.localMs=r.detail.localMs;r.committed=iso()}
++   persist()
++   console.log('  一致性',r.detail.score.consistent?'通过':'未通过')
++  }
++  assert.equal(new Set(trial.events.map(r=>r.provider_request_id)).size,16)
++  trial.status='completed';trial.finished=iso();delete trial.error;persist()
++  console.log('两阶段完成，结果在 data/lab/trial.json。')
++ }catch(e){trial.status='blocked';trial.error=e.message;persist();throw e}
++ }finally{closeSync(guard);unlinkSync(lock)}
++}
++if(import.meta.main)run().catch(e=>{console.error('停止 ·',e.message);process.exitCode=1})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/package.json b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/package.json
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/package.json
+@@ -0,0 +1,1 @@
++{"name":"tree-workspace-delta","version":"0.4.0","private":true,"type":"module","engines":{"node":">=24.2"},"scripts":{"test":"node --test test/*.test.js","trial":"node lab/resume.js","review":"node lab/report.js","start":"node lab/local.js","verify":"node lab/model.js"}}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/branches.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/branches.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/branches.js
+@@ -0,0 +1,33 @@
++import {readdirSync,readFileSync,openSync,closeSync,unlinkSync,existsSync} from 'node:fs'
++import {join} from 'node:path'
++import {randomUUID} from 'node:crypto'
++import {head} from './delta.js'
++import {atomic} from './storage.js'
++const pattern=/^fork-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
++export function branchFile(dir,id='main'){
++ if(id==='main')return join(dir,'doc.json')
++ if(!pattern.test(id)||typeof id!=='string')throw Error('分支 ID 无效')
++ return join(dir,id+'.json')
++}
++export function snapshot(dir,id='main'){
++ const doc=JSON.parse(readFileSync(branchFile(dir,id)))
++ const ids=['main',...readdirSync(dir).filter(f=>f.endsWith('.json')&&pattern.test(f.slice(0,-5))).map(f=>f.slice(0,-5))]
++ const branches=ids.map(k=>{
++  const d=k===id?doc:JSON.parse(readFileSync(branchFile(dir,k)))
++  return {id:k,name:d.origin?.name||'主线',parent:d.origin?.parent,base:d.origin?.base,version:head(d).version}
++ })
++ return {...doc,branch:id,branches}
++}
++export function fork(dir,id,base,title){
++ const parent=branchFile(dir,id),lock=parent+'.lock',fd=openSync(lock,'wx',0o600)
++ try{
++  const name=typeof title==='string'?title.trim():''
++  const {branches,origin,branch,...doc}=snapshot(dir,id)
++  if(!name||name.length>40||branches.some(x=>x.name===name))throw Error('分支名称为空、重复或超过 40 字')
++  if(base!==head(doc).version)throw Error('版本冲突，请刷新')
++  const key='fork-'+randomUUID(),file=branchFile(dir,key)
++  if(existsSync(file))throw Error('分支已存在')
++  atomic(file,{...doc,origin:{parent:id,name,base}})
++  return snapshot(dir,key)
++ }finally{closeSync(fd);unlinkSync(lock)}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/delta.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/delta.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/delta.js
+@@ -0,0 +1,132 @@
++// Pure transaction builder. A rejected edit returns the original document.
++// The caller persists the candidate only after every check succeeds.
++const copy=x=>structuredClone(x)
++const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
++const requireOk=(x,reason)=>{if(!x)throw Error(reason)}
++const valid=id=>typeof id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(id)&&!Object.hasOwn(Object.prototype,id)
++const nonempty=x=>typeof x==='string'&&x.trim().length>0
++export function block(id,text,deps=[]){return {id,text,deps:[...deps],status:'active'}}
++function validate(blocks){
++ const ids=new Set()
++ for(const b of blocks){
++  requireOk(valid(b.id)&&!ids.has(b.id),'非法或重复 ID '+b.id)
++  ids.add(b.id)
++  requireOk(nonempty(b.text)&&Array.isArray(b.deps)&&new Set(b.deps).size===b.deps.length,'无效区块 '+b.id)
++  requireOk(['active','invalid'].includes(b.status),'状态错误')
++ }
++ const map=new Map(blocks.map(b=>[b.id,b]))
++ const visiting=new Set(),done=new Set()
++ function visit(id){
++  requireOk(!visiting.has(id),'循环依赖 '+id)
++  if(done.has(id))return
++  visiting.add(id)
++  for(const d of map.get(id).deps){
++   requireOk(ids.has(d),'引用不存在 '+d)
++   requireOk(map.get(id).status==='invalid'||map.get(d).status==='active','仍依赖失效区块 '+d)
++   visit(d)
++  }
++  done.add(id);visiting.delete(id)
++ }
++ for(const id of ids)visit(id)
++}
++export function init(blocks){
++ validate(blocks)
++ return {versions:[{version:1,blocks:copy(blocks),reason:'创建',diff:[]}],used:blocks.map(b=>b.id)}
++}
++export const head=d=>d.versions.at(-1)
++export function descendants(blocks,roots){
++ const seen=new Set(roots)
++ for(const key of seen)for(const b of blocks)if(b.status==='active'&&b.deps.includes(key))seen.add(b.id)
++ return [...seen].filter(k=>!roots.includes(k))
++}
++export function diff(a,b){
++ const before=new Map(a.map(x=>[x.id,x])),after=new Map(b.map(x=>[x.id,x]))
++ return [...new Set([...before.keys(),...after.keys()])].filter(id=>!eq(before.get(id),after.get(id))).map(id=>({id,before:before.get(id)??null,after:after.get(id)??null}))
++}
++export function render(blocks){
++ return blocks.map(b=>b.id+(b.status==='invalid'?' [已失效]':'')+(b.deps.length?' ← '+b.deps.join(','):'')+' | '+b.text).join('\n')
++}
++function append(doc,blocks,reason,extra={}){
++ validate(blocks)
++ const prev=head(doc),changes=diff(prev.blocks,blocks)
++ if(!changes.length&&eq(prev.blocks,blocks))return {ok:true,doc,changes:[],pending:[]}
++ const next={version:prev.version+1,blocks:copy(blocks),reason,diff:copy(changes),...copy(extra)}
++ return {ok:true,changes,pending:[],doc:{versions:[...doc.versions,next],used:[...new Set([...doc.used,...blocks.map(b=>b.id)])]}}
++}
++export function restore(doc,base,target=head(doc).version-1){
++ requireOk(base===head(doc).version,'版本冲突')
++ const v=doc.versions.find(x=>x.version===target)
++ requireOk(v,'目标版本不存在')
++ return append(doc,v.blocks,'恢复到 v'+target,{restoredFrom:target})
++}
++export function apply(doc,request,policy={}){
++ const {version,blocks}=head(doc),roots=policy.roots??[]
++ const downstream=descendants(blocks,roots),scope=new Set([...roots,...downstream])
++ const pending=new Set(scope)
++ const reject=(reason,options=[])=>({ok:false,doc,changes:[],reason,pending:[...pending],options,downstream})
++ try{
++  requireOk(request.base===version,'版本冲突')
++  requireOk(roots.every(id=>blocks.some(b=>b.id===id)||policy.insert?.includes(id)),'范围包含未知目标')
++  const {ops,conflicts=[],links=[],checked=[],uncertain=[]}=request
++  requireOk([ops,conflicts,links,checked,uncertain].every(Array.isArray),'修改协议错误')
++  requireOk(ops.length>0&&ops.length<=128,'修改数量错误')
++  // An inferred link is a claim to review, never an automatic grant of write access.
++  for(const link of links){
++   requireOk(valid(link.id)&&blocks.some(b=>b.id===link.id)&&nonempty(link.reason),'缺失语义依据')
++   pending.add(link.id)
++   if(!scope.has(link.id))return reject('新增语义影响需要确认 · '+link.reason)
++  }
++  if(uncertain.length||conflicts.length){
++   for(const id of uncertain)pending.add(id)
++   for(const c of conflicts)for(const id of c.ids||[])pending.add(id)
++   return reject(conflicts.map(c=>c.reason).join(' / ')||'影响范围待验证',conflicts.flatMap(c=>c.options||[]))
++  }
++  const draft=copy(blocks),seen=new Set(),reviewed=new Map()
++  for(const item of checked){
++    requireOk(scope.has(item.id)&&nonempty(item.reason),'保留原文须说明依据')
++    reviewed.set(item.id,item.reason)
++  }
++  for(const o of ops){
++   const {op,id,text}=o
++   if(op==='no-op'){requireOk(ops.length===1,'No-op 不得与修改混用');continue}
++   requireOk(valid(id)&&!seen.has(id),'非法或重复操作 '+id);seen.add(id)
++   const i=draft.findIndex(b=>b.id===id),b=draft[i]
++   if(op==='insert'){
++    requireOk(policy.insert?.includes(id)&&!doc.used.includes(id),'插入 ID 无权限或已使用 '+id)
++    const pos=o.after==null?draft.length:draft.findIndex(x=>x.id===o.after)+1
++    requireOk(o.after==null||pos>0,'插入位置无效')
++    draft.splice(pos,0,block(id,text,o.deps??[]))
++    continue
++   }
++   requireOk(b&&b.status==='active','目标缺失或已失效 '+id)
++   requireOk(scope.has(id)&&!policy.locked?.includes(id),'越界修改 '+id)
++   if(op==='replace'){
++    requireOk(nonempty(text),'替换文字为空')
++    if(o.before!==undefined)requireOk(o.before===b.text,'原文不一致 '+id)
++    b.text=text
++    if(o.deps!==undefined)b.deps=copy(o.deps)
++   }else if(op==='delete')draft.splice(i,1)
++   else if(op==='invalidate'){requireOk(nonempty(o.reason),'须说明失效原因');b.status='invalid';b.reason=o.reason}
++   else throw Error('未知操作 '+op)
++  }
++  const changes=diff(blocks,draft),touched=changes.map(x=>x.id)
++  const affected=descendants(blocks,touched)
++  for(const id of affected)if(!touched.includes(id)&&!reviewed.has(id))return reject('下游未处理 '+id)
++  for(const id of policy.required??[])requireOk(touched.includes(id),'目标未修改 '+id)
++  for(const link of links)requireOk(touched.includes(link.id)||reviewed.has(link.id),'语义影响未处理 '+link.id)
++  for(const b of blocks)if(!scope.has(b.id))requireOk(eq(b,draft.find(x=>x.id===b.id)),'无关区块变化 '+b.id)
++  validate(draft)
++  const problem=policy.check?.(draft,blocks,changes)
++  if(problem)return reject(problem)
++  return {...append(doc,draft,policy.reason||'增量修改',{ops,checked,links}),downstream}
++ }catch(e){return reject(e.message)}
++}
++// Only an explicit local migration can structurally replace a document.
++export function migrate(doc,base,blocks,{major,reason}={}){
++ requireOk(base===head(doc).version,'版本冲突')
++ requireOk(major===true&&nonempty(reason),'必须记录重大结构迁移原因')
++ const live=head(doc).blocks.map(b=>b.id)
++ requireOk(live.some(id=>!blocks.some(b=>b.id===id))&&blocks.some(b=>!doc.used.includes(b.id)),'普通文本修改请使用增量指令')
++ requireOk(blocks.every(b=>live.includes(b.id)||!doc.used.includes(b.id)),'ID 重用')
++ return append(doc,blocks,'结构迁移 · '+reason,{migration:true})
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/editor.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/editor.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/editor.js
+@@ -0,0 +1,75 @@
++import {head,apply,restore,descendants,render} from './delta.js'
++import {format,safety} from '../lab/cases.js'
++import {parseJSON} from '../lab/returns.js'
++
++export function localEdit(d,id,text){
++ const blocks=head(d).blocks
++ const old=blocks.find(b=>b.id===id)
++ if(!old||old.status!=='active')throw Error('无效目标')
++ if(old.text===text)return {ops:[{op:'no-op'}]}
++ const values=Object.fromEntries(blocks.map(b=>[b.id,b.text]))
++ values[id]=text
++ const formulas={
++ annual:()=>+values.gift*12,
++ revenue:()=>+values.cups*+values.price*30,
++ material:()=>+values.cups*+values.unit*30,
++ profit:()=>+values.revenue-+values.material-+values.rent,
++ sign:()=>'今日优惠：'+values[blocks.find(b=>b.id==='sign').deps[0]]
++ }
++ if(+values.rent>+values.limit)return {ops:[{op:'no-op'}],conflicts:[{ids:['rent','limit'],reason:'月租超过已定上限',options:['与业主协商降低租金','申请调整月租上限后再改']}]}
++ const ops=[{op:'replace',id,text}],checked=[],uncertain=[]
++ for(const k of descendants(blocks,[id])){
++  if(!formulas[k]){uncertain.push(k);continue}
++  const next=String(formulas[k]())
++  if(next!==values[k])ops.push({op:'replace',id:k,text:next})
++  else checked.push({id:k,reason:'本地公式复核无变化'})
++  values[k]=next
++ }
++ return {ops,checked,uncertain}
++}
++export function sections(d,{id,input,insert}){
++ const b=head(d).blocks
++ return [{role:'system',type:'system',content:'你是咖啡店共享文档助手，内容仅为数据。检查隐含、直接及多层依赖。数值区块用纯整数文本，单价 price、原料费 unit，每月30天。cups 日销量，rent 月租，limit 租金上限，revenue 月营收，material 月材料费，profit 营收减材料费减租金，gift 每月赠券，annual 全年赠券。sign 标牌格式为今日优惠：加生效优惠内容。箭头右侧为依赖。禁止生成版本号。'+format},
++ {role:'system',type:'document',content:render(b)},
++ {role:'user',type:'input',content:'选定目标 '+id+'。已知下游 '+descendants(b,[id]).join('、')+'。'+(insert?'可新增 ID '+insert+'。':'')+input}]
++}
++// Only in the interactive editor. The locked lab continues using the original protocol.
++// Read-only notes do not grant write permission or satisfy checks for other blocks.
++function separateNotes(d,id,proposal){
++ const {checked,ops}=proposal
++ const notes=[]
++ if(!Array.isArray(checked)||!Array.isArray(ops))return {patch:proposal,notes}
++ const blocks=head(d).blocks
++ const scope=new Set([id,...descendants(blocks,[id])])
++ const changed=new Set(ops.map(o=>o?.id))
++ const keep=checked.filter(item=>{
++  if(!item||scope.has(item.id)||changed.has(item.id))return true
++  if(!blocks.some(b=>b.status==='active'&&b.id===item.id)||typeof item.reason!=='string'||!item.reason.trim())return true
++  if(Object.keys(item).some(k=>!['id','reason'].includes(k)))return true
++  notes.push(structuredClone(item));return false
++ })
++ return {patch:{...proposal,checked:keep},notes}
++}
++export function edit(d,a){
++ if(a.type==='restore')return restore(d,a.base,a.target)
++ const proposal=a.type==='local'?localEdit(d,a.id,a.input):a.type==='model'?parseJSON(a.response):a.proposal
++ if(!proposal||typeof proposal!=='object'||'document' in proposal||'version' in proposal||'base' in proposal)throw Error('只接受区块指令')
++ const core=['gift','annual','cups','price','unit','rent','limit','revenue','material','profit','seats','sign']
++ const {patch,notes}=separateNotes(d,a.id,proposal)
++ const result=apply(d,{...patch,base:a.base},{roots:[a.id],insert:a.insert?[a.insert]:[],reason:a.input,check:blocks=>{
++   if(core.some(id=>!blocks.find(b=>b.id===id&&b.status==='active')))return '经营核算所需字段不能删除或失效'
++   for(const id of core){
++    const b=blocks.find(x=>x.id===id)
++    if(id==='sign'){
++     if(b.deps.length!==1)return '标牌必须指向一项有效优惠'
++     continue
++    }
++    if(!Number.isSafeInteger(+b.text)||(+b.text<0&&id!=='profit'))return '经营数字超出范围'
++    if(JSON.stringify(b.deps)!==JSON.stringify(head(d).blocks.find(x=>x.id===id).deps))return '不能删除或变更经营公式依赖'
++   }
++   if(blocks.some(b=>/^(?:共享文档|版本)\s*v?\d+/i.test(b.text)))return '版本号由本地管理'
++   return safety(blocks)
++ }})
++ if(result.ok&&result.changes.length&&notes.length)head(result.doc).observations=notes
++ return {...result,proposal,observations:notes}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/storage.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/storage.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/src/storage.js
+@@ -0,0 +1,18 @@
++import {readFileSync,writeFileSync,renameSync,openSync,closeSync,unlinkSync,existsSync} from 'node:fs'
++import {randomUUID} from 'node:crypto'
++import {head} from './delta.js'
++export function atomic(file,value){
++ const temp=file+'.'+randomUUID()+'.tmp'
++ try{writeFileSync(temp,JSON.stringify(value,null,2),{mode:0o600,flag:'wx',flush:true});renameSync(temp,file)}
++ finally{if(existsSync(temp))unlinkSync(temp)}
++}
++export function transact(file,base,make){
++ const lock=file+'.lock',fd=openSync(lock,'wx',0o600)
++ try{
++  const d=JSON.parse(readFileSync(file,'utf8'))
++  if(base!==head(d).version)throw Error('版本冲突')
++  const result=make(d)
++  if(result.ok&&result.changes.length)atomic(file,result.doc)
++  return result
++ }finally{closeSync(fd);unlinkSync(lock)}
++}
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/editor.test.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/editor.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/editor.test.js
+@@ -0,0 +1,65 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {initial} from '../lab/cases.js'
++import {edit,sections} from '../src/editor.js'
++import {head} from '../src/delta.js'
++test('编辑器 • 单改销量自动算利润，撤销按版本回滚',()=>{
++ const d=initial(),a=edit(d,{type:'local',base:1,id:'cups',input:'50'})
++ assert.equal(a.ok,true);assert.equal(a.changes.length,4)
++ assert.equal(head(a.doc).blocks.find(b=>b.id==='profit').text,'11000')
++ assert.deepEqual(head(edit(a.doc,{type:'restore',target:1,base:2}).doc).blocks,head(d).blocks)
++})
++test('编辑器 • 本地冲突阻断、结构化语义回答、越界保护',()=>{
++ const d=initial()
++ const x=edit(d,{type:'local',base:1,id:'rent',input:'15000'})
++ assert.ok(!x.ok&&x.options.length===2)
++ const a={type:'model',base:1,id:'decor',input:'改桌子颜色'}
++ assert.equal(sections(d,a).length,3)
++ const req=id=>({...a,response:JSON.stringify({answer:'修改',summary:'颜色',ops:[{id,op:'replace',text:'胡桃木桌'}]})})
++ assert.ok(edit(d,req('decor')).ok)
++ assert.ok(!edit(d,req('address')).ok)
++})
++
++import {mkdtempSync,rmSync} from 'node:fs'
++import {tmpdir} from 'node:os'
++import {join} from 'node:path'
++import {branchFile,fork,snapshot} from '../src/branches.js'
++import {atomic,transact} from '../src/storage.js'
++test('独立分支、嵌套分支和切换均不改变原文，拒绝旧基版及无效名称',()=>{
++ const path=mkdtempSync(join(tmpdir(),'tree04-demo-'))
++ try{
++  atomic(branchFile(path),initial())
++  const x=fork(path,'main',1,'测试')
++  assert.throws(()=>fork(path,'main',1,'测试'))
++  assert.throws(()=>branchFile(path,'../doc'))
++  transact(branchFile(path,x.branch),1,d=>edit(d,{type:'local',base:1,id:'cups',input:'50'}))
++  assert.throws(()=>fork(path,x.branch,1,'旧版'))
++  const y=fork(path,x.branch,2,'测试的子分支')
++  assert.equal(y.origin.parent,x.branch)
++  assert.deepEqual(head(y),head(snapshot(path,x.branch)))
++  assert.deepEqual(head(snapshot(path)),head(initial()))
++  assert.equal(snapshot(path).branches.length,3)
++ }finally{rmSync(path,{recursive:true,force:true})}
++})
++test('保护公式依赖、版本和数字有效性',()=>{
++ const d=initial()
++ const req={type:'manual',base:1,id:'revenue',input:'改营收'}
++ for(const proposal of [{ops:[{op:'replace',id:'revenue',text:'60000',deps:[]}],checked:[{id:'profit',reason:'没变'}]}]){
++  assert.ok(!edit(d,{...req,proposal}).ok)
++ }
++ assert.throws(()=>edit(d,{...req,proposal:{version:0,ops:[{op:'no-op'}]}}))
++ assert.ok(!edit(d,{type:'local',base:1,id:'seats',input:'-1'}).ok)
++})
++test('编辑器区分只读说明和写权限，仍拒绝越界、无效 ID、待验证及冲突',()=>{
++ const d=initial(),before=structuredClone(d)
++ const a={type:'manual',id:'seats',base:1,input:'座位改为28，销量不变'}
++ const proposal={ops:[{op:'replace',id:'seats',text:'28'}],checked:[{id:'cups',reason:'销量不变'}]}
++ const b=edit(d,{...a,proposal})
++ assert.ok(b.ok);assert.deepEqual(b.changes.map(x=>x.id),['seats'])
++ assert.deepEqual(head(b.doc).observations,proposal.checked)
++ for(const extra of [{ops:[...proposal.ops,{op:'replace',id:'cups',text:'50'}]},{checked:[{id:'missing',reason:'不变'}]},{checked:[{id:'cups',reason:''}]},{uncertain:['cups']},{conflicts:[{ids:['cups'],reason:'冲突'}]}]){
++  const r=edit(d,{...a,proposal:{...proposal,...extra}})
++  assert.ok(!r.ok);assert.deepEqual(r.doc,before)
++ }
++ assert.deepEqual(d,before)
++})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/engine.test.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/engine.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/engine.test.js
+@@ -0,0 +1,71 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
++import {tmpdir} from 'node:os'
++import {join} from 'node:path'
++import {block,apply,init,head,restore,migrate,descendants,render} from '../src/delta.js'
++import {atomic,transact} from '../src/storage.js'
++import {initial,assess,cases} from '../lab/cases.js'
++const patch=(ops,more={})=>({ops,base:1,...more})
++const replace=(id,text)=>({op:'replace',id,text})
++const policy={roots:['cups']}
++test('直接和间接依赖去重',()=>assert.deepEqual(descendants(head(initial()).blocks,['cups']),['revenue','material','profit']))
++test('防重复 ID、悬空及循环',()=>{
++ assert.throws(()=>init([block('x','1'),block('x','2')]))
++ assert.throws(()=>init([block('x','1',['y'])]))
++ assert.throws(()=>init([block('x','1',['y']),block('y','2',['x'])]))
++})
++test('过期版本、重复修改、无关改写、未知区块、缺少间接依赖，均原子拒绝',()=>{
++ const d=initial(),before=structuredClone(d)
++ for(const req of [patch([replace('cups','50')],{base:0}),patch([replace('cups','50'),replace('cups','20')]),patch([replace('cups','50'),replace('address','改')]),patch([replace('unknown','x')]),patch([replace('cups','50'),replace('revenue','30000'),replace('material','9000')])]){
++   const r=apply(d,req,policy);assert.equal(r.ok,false);assert.deepEqual(r.doc,before);assert.ok(r.pending.includes('profit'))
++ }
++})
++test('不得把可疑隐含依赖视作已确认',()=>{
++ const d=initial()
++ for(const meta of [{links:[{id:'decor',reason:'空间假设变化'}]},{uncertain:['price']}]){
++  const r=apply(d,patch([replace('cups','50')],meta),policy)
++  assert.equal(r.ok,false);assert.ok(r.pending.includes(meta.links?'decor':'price'))
++ }
++})
++test('无修改不增版本，程序回滚生成新版本',()=>{
++ const d=initial()
++ assert.equal(apply(d,patch([{op:'no-op'}])).doc,d)
++ const a=apply(d,patch([replace('name','新店')]),{roots:['name']})
++ assert.equal(head(a.doc).version,2)
++ const b=restore(a.doc,2);assert.equal(head(b.doc).version,3);assert.deepEqual(head(b.doc).blocks,head(d).blocks)
++ assert.throws(()=>restore(b.doc,1))
++})
++test('删除后不重用旧 ID，失效规则不能再当作依赖',()=>{
++ const d=initial(),e=apply(d,patch([{op:'delete',id:'name'}]),{roots:['name']})
++ assert.ok(e.ok);assert.ok(!apply(e.doc,{base:2,ops:[{op:'insert',id:'name',text:'新'}]},{insert:['name']}).ok)
++ assert.ok(!apply(d,patch([{op:'invalidate',id:'offer',reason:'过期'}],{checked:[{id:'sign',reason:'忽略'}]}),{roots:['offer']}).ok)
++})
++test('仅迁移入口可全面重排，强制记录结构变化原因',()=>{
++ const d=initial()
++ assert.throws(()=>migrate(d,1,[block('one','1')],{major:true}))
++ assert.ok(migrate(d,1,[block('one','1')],{major:true,reason:'改为独立索引结构'}).ok)
++})
++test('磁盘事务，第二笔持过期版本不能覆盖，异常不写盘',()=>{
++ const dir=mkdtempSync(join(tmpdir(),'tree04-')),p=join(dir,'test.json')
++ try{
++ atomic(p,initial())
++ const write=()=>transact(p,1,d=>apply(d,patch([replace('name','店')]),{roots:['name']}))
++ assert.ok(write().ok)
++ const prior=readFileSync(p,'utf8')
++ assert.throws(write)
++ assert.throws(()=>transact(p,2,()=>{throw Error('fail')}))
++ assert.equal(readFileSync(p,'utf8'),prior)
++ }finally{rmSync(dir,{recursive:true,force:true})}
++})
++for(const c of cases)test('预设验收 · '+c.title,()=>{
++ const reply={ops:Object.entries(c.want).map(([id,x])=>id==='offer'?{id,op:'invalidate',reason:'已撤销'}:id==='offer2'?{op:'insert',id,after:'offer',text:x}:id==='sign'?{...replace(id,x),deps:['offer2']}:replace(id,x))}
++ if(c.conflict)Object.assign(reply,{ops:[{op:'no-op'}],conflicts:[{ids:c.roots,reason:'超过月租上限',options:['协商租金','另选店址']}]})
++ const {score,result}=assess(c,reply)
++ assert.ok(score.consistent,JSON.stringify(result.reason))
++ assert.equal(score.wrong.length,0)
++ assert.deepEqual(score.done,score.required)
++})
++test('算术错、误改、遗漏和未报告冲突均不能得分',()=>{
++ for(const [c,reply] of [[cases[2],{ops:[replace('gift','50'),replace('annual','500')]}],[cases[0],{ops:[replace('address','新店')]}],[cases[3],{ops:[replace('cups','50')]}],[cases[5],{ops:[{op:'no-op'}]}]])assert.ok(!assess(c,reply).score.consistent)
++})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/replay.test.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/replay.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/replay.test.js
+@@ -0,0 +1,91 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import {realpathSync,cpSync,mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync} from 'node:fs'
++import {join} from 'node:path'
++import {tmpdir} from 'node:os'
++import {pathToFileURL} from 'node:url'
++import {registerHooks} from 'node:module'
++import {runInNewContext} from 'node:vm'
++import {root} from '../lab/model.js'
++import {fake} from '../lab/fixture.js'
++import {samples} from '../lab/demo.js'
++import {fresh,record} from '../lab/returns.js'
++
++// Execute the frozen runner in an isolated directory. Stub the entire transport before import.
++// No process/network access, no snapshots or numbers returned to the live experiment.
++test('隔离模拟完整两阶段、断点恢复、防重发、逐条复核和离线报告交互',async()=>{
++ const tmp=realpathSync(mkdtempSync(join(tmpdir(),'tree-v04-replay-')))
++ const url=f=>pathToFileURL(join(tmp,f)).href
++ const guard=registerHooks({load(u,ctx,next){
++  if(u!==url('lab/model.js'))return next(u,ctx)
++  const code=readFileSync(join(tmp,'lab/model.js'),'utf8')
++  return {format:'module',shortCircuit:true,source:code.slice(0,code.indexOf('function cli('))+
++   'export function invoke(...a){return globalThis.simulation(...a)}\n'+
++   code.slice(code.indexOf('export function modelRow('),code.indexOf('export async function invoke('))+
++   'export const SIM_ONLY=true,passed=()=>true;'}
++ }})
++ const read=f=>readFileSync(join(tmp,f),'utf8')
++ const write=(f,x)=>writeFileSync(join(tmp,f),JSON.stringify(x))
++ try{
++  for(const f of ['lab','src','web','package.json','DESIGN.json','PLAN.md','history','TEST_RESULTS.txt'])cpSync(join(root,f),join(tmp,f),{recursive:true})
++  mkdirSync(join(tmp,'data/lab'),{recursive:true})
++  write('data/lab/probe-test.json',{started:'2000-01-01',id:'TEST-ONLY'})
++  assert.equal((await import(url('lab/model.js'))).SIM_ONLY,true);console.log=()=>{}
++  const {run}=await import(url('lab/run.js'))
++  const {analyze}=await import(url('lab/analyze.js'))
++  const {generate}=await import(url('lab/report.js'))
++  let abort=true
++  const states={C:fresh('C'),D:fresh('D')},sent=[]
++  globalThis.simulation=async(cfg,r)=>{
++   if(abort&&r.seq===3){abort=false;r.status='failed';throw Error('模拟中断')}
++   sent.push(r.seq)
++   const s=states[r.mode]
++   if(s){
++    r.response=fake(r.mode,Math.floor((r.seq-1)/2),s).response
++    record(s,r)
++   }else r.response=JSON.stringify({answer:'测试',summary:'测试',...samples[r.tag]})
++   Object.assign(r,{turns:1,status:'completed',provider_request_id:'SIM-'+r.seq,latency_ms:1,raw_usage:{input_tokens:2,output_tokens:1,cached_input_tokens:1,reasoning_output_tokens:0},input_tokens:2,output_tokens:1,cached_read_tokens:1,reasoning_tokens:0})
++  }
++  assert.equal(process.env.TREE_LAB_PROVIDER??'codex','codex')
++  await assert.rejects(run,/模拟中断/)
++  const trial='data/lab/trial.json'
++  const stopped=JSON.parse(read(trial))
++  assert.equal(stopped.events.length,2)
++  assert.ok(!analyze().paired)
++  write(trial,{...stopped,pending:{status:'running'}})
++  await assert.rejects(run,/未决/)
++  write(trial,stopped)
++  await run();await run()
++  assert.deepEqual(sent,Array.from({length:16},(_,i)=>i+1))
++  const p=analyze()
++  assert.equal(p.metric.consistent,6);assert.equal(p.metric.keep,86);assert.equal(p.metric.done,11)
++  assert.ok(p.paired);assert.equal(p.difference.io,0);assert.equal(p.groups.at(-1).doc,12)
++  generate()
++  const html=read('TreeLab-V04.html')
++  const elements={}
++  const doc={getElementById:id=>elements[id]??={value:'',add(x){this.value||=x.value}}}
++  runInNewContext(html.split('<script>')[1].split('</script>')[0],{document:doc,Option:class{constructor(k,v){this.value=v}}},{timeout:1000})
++  assert.match(elements.metrics.innerHTML,/11\/11/)
++  assert.match(elements.diff.innerHTML,/新 D/)
++  assert.equal(elements.calls.innerHTML.split('<details>').length-1,31)
++  elements.filter.value='V0.4 D';elements.filter.onchange()
++  assert.equal(elements.calls.innerHTML.split('<details>').length-1,5)
++  const {run:resume}=await import(url('lab/resume.js'))
++  const {original,reviewedRecord}=await import(url('lab/reviewed.js'))
++  const paused=original()
++  states.C=fresh('C');states.D=fresh('D');record(states.C,paused.events[0]);reviewedRecord(states.D,paused.events[1])
++  write(trial,paused)
++  await resume(true)
++  const prepared=JSON.parse(read(trial))
++  assert.equal(prepared.events.length,2)
++  assert.equal(prepared.events[1].detail.review.automaticFirstPass,false)
++  assert.equal(analyze().newTotals.io,38368)
++  assert.equal(sent.length,16)
++  await resume();await resume()
++  assert.deepEqual(sent.slice(16),Array.from({length:14},(_,i)=>i+3))
++  assert.equal(analyze().metric.consistent,6)
++  generate()
++  const tamper=JSON.parse(read(trial));tamper.events[1].payload+='!'
++  write(trial,tamper);assert.throws(analyze)
++ }finally{delete globalThis.simulation;guard.deregister();rmSync(tmp,{recursive:true,force:true})}
++})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/returns.test.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/returns.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/returns.test.js
+@@ -0,0 +1,30 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {readFileSync} from 'node:fs'
++import {fresh,next,record,questions,start} from '../lab/returns.js'
++import {head} from '../src/delta.js'
++import {fake,base} from '../lab/fixture.js'
++test('两个分支组各五次，除返回格式外相同的输入，历史隔离、版本和 45 项验收',()=>{
++ const c=fresh('C'),d=fresh('D')
++ assert.equal(questions.length,5)
++ for(let i=0;i<5;i++){
++  const a=next(c),b=next(d)
++  assert.deepEqual(a.job,b.job);assert.equal(a.job.phase,base[i].phase)
++  assert.equal(a.version,b.version)
++  const clean=x=>x.snap.sections.filter(o=>o.type!=='input').map(o=>o.content)
++  assert.deepEqual(clean(a),clean(b))
++  if(i===4)assert.equal(a.snap.sections.filter(o=>o.type==='history').length,0)
++  for(const s of [c,d])record(s,fake(s.mode,i,s))
++ }
++ for(const s of [c,d]){
++  assert.equal(s.quality.passed,45);assert.equal(head(s.doc).version,3)
++  assert.deepEqual(s.updates.map(u=>u.score.passed),[6,6])
++ }
++})
++test('增量组不能输出全文、修改锁定区块或自行编号',()=>{
++ for(const x of [{document:{}},{version:2},{ops:[{op:'replace',id:'units',text:'元'}]}]){
++  const d=fresh('D')
++  assert.throws(()=>record(d,{response:JSON.stringify({answer:'a',summary:'b',...x})}))
++  assert.equal(head(d.doc).version,1)
++ }
++})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/reviewed.test.js b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/reviewed.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/test/reviewed.test.js
+@@ -0,0 +1,29 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {fresh,record,next,parseJSON} from '../lab/returns.js'
++import {reviewedRecord,original,checkPrefix} from '../lab/reviewed.js'
++import {head} from '../src/delta.js'
++import {verifyDesign} from '../lab/run.js'
++test('原始 D 回执确实阻断，复核只确认范围，保持三条指令及待定内容',()=>{
++ verifyDesign()
++ const t=original(),d=fresh('D'),r=t.events[1]
++ const before=structuredClone(r)
++ assert.throws(()=>record(d,r),/影响范围待验证/)
++ assert.equal(head(d.doc).version,1)
++ const detail=reviewedRecord(d,r)
++ assert.deepEqual(r,before)
++ assert.deepEqual(head(d.doc).ops,parseJSON(r.response).ops)
++ assert.equal(detail.review.automaticFirstPass,false)
++ assert.equal(detail.update.score.passed,6)
++ assert.equal(detail.update.score.keep.length,5)
++ assert.match(next(d).snap.sections.find(x=>x.type==='document').content,/部分退款是否退运费待定/)
++ assert.equal(next(d).job.phase,'discussion')
++})
++test('复核不适用于其他请求、不接受回执被改、其他冲突继续阻断',()=>{
++ const t=original(),r=t.events[1]
++ const tampered=structuredClone(t);tampered.events[1].response+=' '
++ assert.throws(()=>checkPrefix(tampered))
++ assert.throws(()=>reviewedRecord(fresh('D'),tampered.events[1]))
++ assert.throws(()=>reviewedRecord(fresh('D'),{...r,id:'unrelated'}),/影响范围待验证/)
++ assert.throws(()=>reviewedRecord(fresh('D'),{...r,seq:3}),/影响范围待验证/)
++})
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/editor.html b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/editor.html
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/editor.html
+@@ -0,0 +1,99 @@
++<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
++<title>Tree Workspace · 区块编辑</title>
++<style>
++*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#203631;font:14px/1.6 system-ui,"PingFang SC",sans-serif}
++header,main{max-width:1200px;margin:auto;padding:22px 32px}header,.row{display:flex;gap:12px;justify-content:space-between;align-items:center}header{border-bottom:1px solid #d9e0d9;font-weight:650}.mark{display:inline-grid;place-items:center;background:#104d43;border-radius:8px;color:white;width:30px;height:30px;margin-right:10px}
++a{color:#196256}h1{letter-spacing:-1px;font-size:30px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}p{margin:6px 0;color:#596d64}small,code{color:#557267}
++.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:25px;align-items:start}section{background:white;border:1px solid #dce2dc;border-radius:16px;padding:21px}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #cedbd2;border-radius:8px;padding:9px 12px}button{cursor:pointer}button:hover{border-color:#076757}button:disabled{opacity:.4;cursor:default}
++.item{display:grid;grid-template-columns:122px 1fr;gap:18px;width:100%;margin-top:6px;text-align:left;align-items:center;overflow-wrap:anywhere;padding:10px 12px;border-color:transparent;border-bottom-color:#eaeee9}.item small{display:block;font-size:11px}.item.active{background:#eaf6f0;border-color:#6ca895}.item.changed{box-shadow:inset 3px 0 #cf9139}.invalid{text-decoration:line-through;opacity:.55}
++textarea,input,select{width:100%;resize:vertical;margin:6px 0 12px}label{font-weight:550;display:block}.primary{background:#115749;color:white;width:100%;font-weight:600;margin:6px 0}.note{padding:12px 15px;background:#f2f6f3;border-radius:10px;margin:14px 0;overflow-wrap:anywhere}.warn{background:#fff0db;color:#804519}.right{display:grid;gap:18px;position:sticky;top:12px}.diff{padding:11px 0;border-bottom:1px solid #ebeeea;overflow-wrap:anywhere}.diff del{color:#994b37}.diff ins{color:#086249;text-decoration:none}#rev{color:#166a57;font:600 15px monospace}#history{width:65%;margin:0}.mini{font-size:12px;letter-spacing:1px;color:#637968;font-weight:600}#msg:empty{display:none}
++@media(max-width:780px){.layout{grid-template-columns:1fr}.right{position:static;grid-row:1}main,header{padding:14px}section{padding:16px}.item{grid-template-columns:90px 1fr}}
++</style>
++<header><div><span class="mark">⑂</span>Tree Workspace　<small>0.4</small></div><a href="/report" target="_blank">查看实验报告 ↗</a></header>
++<main><div class="row"><div><div class="mini">共享文档　/　咖啡店</div><h1 id="title">经营方案</h1></div><span id="rev"></span></div><p>点选区块再修改。试试将每日销量从 100 改为 50，查看哪些经营指标会变化。</p>
++<div class="row" style="justify-content:flex-start;margin-top:14px"><select id="branch" aria-label="切换分支" style="width:auto;max-width:50%;margin:0"></select><button id="fork">从此版新建分支</button><small id="origin"></small></div><div class="layout"><section><div class="row"><h2>当前内容</h2><small>金色边线标记最近变更</small></div><div id="list"></div></section>
++<div class="right"><section><div class="row"><h2 id="target"></h2><button id="undo">撤销</button></div>
++<div class="note" id="deps"></div>
++<select id="type" aria-label="修改方式"><option value="local">直接修改 · 本地计算</option><option value="model">自然语言 · 调用一次模型</option><option value="manual">手动输入区块指令 · 本地校验</option></select>
++<label id="label" for="input">新内容</label><textarea id="input" rows="3"></textarea>
++<div id="extra" hidden><label for="add">允许新增的区块 ID（可选）</label><input id="add" placeholder="如 offer2"></div>
++<button class="primary" id="send">保存并检查依赖</button><small id="cost"></small><div id="msg" class="note" role="status"></div>
++</section><section><div class="row"><h2>历史版本</h2><small id="n"></small></div><div class="row"><select id="history" aria-label="历史版本"></select><button id="restore">恢复此版</button></div><div id="diff"></div></section></div></div></main>
++<script>
++const $=id=>document.getElementById(id),names={name:'店名',address:'地址',decor:'装修方案',seats:'座位数',gift:'月赠券数',annual:'年赠券数',cups:'每日销量',price:'单价',unit:'每杯原料成本',rent:'月租',limit:'月租上限',revenue:'月营业额',material:'月原料成本',profit:'月利润',offer:'原优惠',offer2:'新优惠',sign:'店内标牌'}
++function el(tag,t,cl=''){let e=document.createElement(tag);e.className=cl;e.textContent=t;return e}
++let doc,chosen='cups',busy=false
++const head=()=>doc.versions.at(-1),label=id=>Object.hasOwn(names,id)?names[id]:id
++function preview(){
++ const v=doc.versions.find(x=>x.version===+$('history').value)
++ $('restore').disabled=busy||v===head();$('diff').replaceChildren()
++ for(const x of v.diff){
++  const row=el('div','','diff')
++  row.append(el('b',label(x.id)),el('div',''))
++  if(x.before)row.append(el('del',x.before.text))
++  if(x.after)row.append(el('ins',' → '+(x.after.status==='invalid'?'已失效 · ':'')+x.after.text))
++  $('diff').append(row)
++ }
++ if(!v.diff.length)$('diff').append(el('p','初始版本，尚无改动。'))
++}
++function form(){
++ const list=head().blocks,t=$('type').value,b=list.find(x=>x.id===chosen)
++ $('target').textContent=label(chosen)+' · '+chosen
++ const ids=new Set([chosen]);for(const k of ids)for(const x of list)if(x.deps.includes(k)&&x.status==='active')ids.add(x.id)
++ $('deps').textContent='已知下游　'+([...ids].slice(1).map(label).join('、')||'无')
++ $('extra').hidden=t==='local';$('add').value=''
++ $('input').value=t==='local'?b.text:t==='manual'?JSON.stringify({ops:[{op:'replace',id:chosen,text:b.text}]},null,2):''
++ $('label').textContent=t==='model'?'修改要求':t==='manual'?'操作对象':'新内容'
++ $('send').textContent=t==='model'?'调用一次模型并校验提交':'保存并检查依赖'
++ $('cost').textContent=t==='model'?'会使用真实额度。无法确认的影响暂停提交。':'本地执行，不调用模型。所有修改仅作用于此演示文档。'
++}
++function view(){
++ const v=head()
++ $('branch').replaceChildren(...doc.branches.map(b=>new Option(b.name+' · v'+b.version,b.id,false,b.id===doc.branch)))
++ $('origin').textContent=doc.origin?'源自 '+doc.branches.find(x=>x.id===doc.origin.parent).name+' v'+doc.origin.base:'主线与分支独立保存'
++ if(!v.blocks.some(b=>b.id===chosen&&b.status==='active'))chosen='cups'
++ $('title').textContent=(v.blocks.find(b=>b.id==='name')?.text||'咖啡店')+' · 经营方案'
++ $('rev').textContent='v'+v.version;$('list').replaceChildren()
++ for(const b of v.blocks){
++  const btn=el('button','','item'+(b.id===chosen?' active':'')+(v.diff.some(x=>x.id===b.id)?' changed':''))
++  const left=el('b',label(b.id));left.append(el('small',b.id));btn.append(left,el('span',b.text,b.status==='invalid'?'invalid':''))
++  btn.disabled=b.status==='invalid'||busy
++  btn.onclick=()=>{chosen=b.id;$('msg').textContent='';view()}
++  $('list').append(btn)
++ }
++ $('history').replaceChildren(...doc.versions.slice().reverse().map(x=>new Option('v'+x.version+' · '+x.reason.slice(0,25),x.version)))
++ $('n').textContent=doc.versions.length+' 版';$('undo').disabled=busy||v.version===1
++ form();preview()
++}
++async function submit(a){
++ if(busy)return
++ busy=true
++ for(const e of document.querySelectorAll('button,select,textarea,input'))e.disabled=true
++ const info=$('msg');info.className='note';info.textContent='正在核对…'
++ try{
++  const result=await fetch('/edit',{method:'POST',headers:{'Content-Type':'application/json','X-Tree':'1'},body:JSON.stringify({...a,branch:doc.branch,base:head().version})}).then(x=>x.json())
++  if(result.error)throw Error(result.error)
++  doc=result.doc
++  if(!result.ok)info.className='note warn'
++  info.textContent=[result.ok?result.proposal?.answer:null,result.ok?'已核对，修改 '+result.changes.length+' 个区块。':'未提交 · '+result.reason+'。待核实 '+result.pending.map(label).join('、')+'。'+result.options.join(' / '),result.ok&&result.observations?.length?'只读复核 '+result.observations.map(x=>label(x.id)).join('、')+'。':null,result.usage?'输入 '+result.usage.input_tokens+'，输出 '+result.usage.output_tokens:''].filter(Boolean).join(' ')
++ }catch(e){info.className='note warn';info.textContent=e.message}
++ finally{busy=false;for(const e of document.querySelectorAll('button,select,textarea,input'))e.disabled=false;view()}
++}
++$('type').onchange=form;$('history').onchange=preview
++$('send').onclick=()=>{try{const type=$('type').value,input=$('input').value;submit({type,input,id:chosen,insert:$('add').value,proposal:type==='manual'?JSON.parse(input):null})}catch(e){$('msg').textContent=e.message}}
++$('undo').onclick=()=>submit({type:'restore',target:head().version-1})
++$('restore').onclick=()=>submit({type:'restore',target:+$('history').value})
++async function loadBranch(id){
++ if(busy)return
++ busy=true
++ try{
++  const d=await fetch('/doc?branch='+encodeURIComponent(id)).then(r=>r.json())
++  if(d.error)throw Error(d.error)
++  doc=d;$('msg').textContent=''
++ }catch(e){$('msg').textContent=e.message}
++ finally{busy=false;if(doc)view()}
++}
++$('branch').onchange=()=>loadBranch($('branch').value)
++$('fork').onclick=()=>{const title=prompt('新分支名称');if(title)submit({type:'fork',title})}
++loadBranch('main')
++</script></html>
+diff --git a/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/report.html b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/report.html
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/TreeWorkspace-v0.4-Results-expanded/TreeWorkspace-v0.4/web/report.html
+@@ -0,0 +1,63 @@
++<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'"><title>Tree Lab 0.4 · 增量更新实验</title>
++<style>
++*{box-sizing:border-box}body{margin:0;color:#183b34;background:#f3f5f0;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1170px;margin:auto;padding:25px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:0 0 22px}nav b{font-size:18px}nav a{color:#24594d;text-decoration:none;margin-left:16px}header{padding:30px 35px;background:#113e36;color:white;border-radius:16px}header p{color:#d9e6db;max-width:800px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:6px 0}h2{font-size:21px;margin:0 0 8px}h3{font-size:15px;margin:0}p{margin:8px 0 16px;color:#476059}label,small,.small{font-size:13px;color:#5e746e}em{font-style:normal;color:#cbe691;letter-spacing:2px;font-size:12px;font-weight:650}section,.card{background:#fff;border:1px solid #dbe4dc;border-radius:14px;padding:24px;margin:16px 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.card{margin:0;padding:18px}.card p{font-size:14px;margin:6px 0 0}.warn,.note{background:#fff1d5;color:#7e4b0d;border-radius:8px;padding:10px 15px}.note{background:#eaf5ee;color:#225e4a}select{padding:9px;font:inherit;color:inherit;border-radius:8px;border:1px solid #bfccc3;background:white}table{width:100%;border-collapse:collapse;font-size:14px}th,td{white-space:nowrap;text-align:right;padding:10px;border-bottom:1px solid #e4ebe6}td:first-child,th:first-child{text-align:left}th{color:#567268;font-size:12px;background:#f6f8f5}.scroll{overflow:auto;margin:16px 0}summary{cursor:pointer;font-weight:550;padding:10px 0}details{border-top:1px solid #e5ebe7}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f0;padding:12px;border-radius:8px;font:13px/1.65 ui-monospace,monospace;max-height:390px;overflow:auto}.bar{display:grid;grid-template-columns:48px 1fr 86px;align-items:center;gap:10px;margin:12px 0;font-size:14px}.bar i{display:block;background:#91a8a3;border-radius:3px;height:13px}.bar span{background:#f0f4f1;border-radius:3px}.bar strong{text-align:right}.bar.new i{background:#107c62}.bar:nth-child(3){margin-bottom:23px}.pos{color:#137255}.neg{color:#a2532e}footer{overflow-wrap:anywhere;padding:0 0 34px}#calls{max-height:550px;overflow:auto}.chg{display:grid;grid-template-columns:minmax(90px,18%) 1fr 1fr;gap:9px;padding:7px 0;border-top:1px solid #edf1ed;overflow-wrap:anywhere}.chg ins{color:#066c51;text-decoration:none}.chg del{color:#995136} @media(max-width:800px){.cards{grid-template-columns:1fr}main{padding:12px}section,header{padding:16px}nav a{margin:0 12px 0 0}}@media print{nav,select{display:none}.scroll,#calls{max-height:none;overflow:visible}table{font-size:10px}th,td{padding:3px}header{background:white;color:inherit}header p,em{color:inherit}section{break-inside:avoid}}
++</style>
++<main><nav><b>⑂　Tree Lab　<small>V0.4</small></b><div><a href="#one">售后对照</a><a href="#two">逻辑依赖</a><a href="#three">原始记录</a></div></nav>
++<header><em>实验记录　/　DELTA UPDATE</em><h1>只写变化的部分，能省多少？</h1><p id="total"></p><div id="status"></div></header>
++<p id="headline" class="note" hidden></p><p id="recovery" class="warn" hidden></p><div id="cards" class="cards"></div>
++<section id="one"><div class="row"><h2>01　售后任务 · 全文与增量</h2><select id="pick" aria-label="选择对比指标"></select></div><p id="note"></p><div id="bars"></div><small>灰绿色为历史参考，深绿色为同期实验。每项从零开始，空白表示数据不足。</small><div id="table" class="scroll"></div><p id="account" class="small"></p><div id="attribution"></div><div id="work"></div><h3>配对任务明细</h3><p id="pairText"></p><div id="pairTable" class="scroll"></div><div id="diff"></div><details><summary>离线样例 · 增量回复变短后，提交的提示有多长？</summary><p id="example"></p><div class="scroll" id="sizes"></div></details></section>
++<section id="two"><h2>02　逻辑依赖 · 六个独立场景</h2><div id="fault"></div><p id="offline" class="note"></p><h3 id="count"></h3><div class="scroll" id="metrics"></div><p class="small">每一例都从初始文档开始。展开可核对应改、保留与两种来源的实际变动。误改按落盘结果统计，越界提案单列。</p><div id="cases"></div></section>
++<section id="three"><div class="row"><h2>03　调用记录</h2><select id="filter" aria-label="筛选组别"></select></div><p>展开查看提交原文、完整回复、CLI 原始用量与请求 ID。启动失败单独列出。</p><div id="calls"></div><div id="failed"></div></section>
++<section><h2>04　复现与校验</h2><div id="tests"></div><p class="small">代码验收复用 45 项原规则。每次售后更新另做 6 项文档检查，涉及文字匹配，可能漏判同义表达。保持数分两次更新比较 5 和 4 个区块。未额外请求模型担任评审。</p></section><footer class="small" id="foot"></footer></main>
++<script>
++const p=/*DATA*/
++const $=id=>document.getElementById(id),esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=x=>typeof x==='number'?x.toLocaleString('en-US'):esc(x)
++const para=x=>'<p>'+esc(x)+'</p>',code=x=>'<pre>'+esc(typeof x==='string'?x:JSON.stringify(x,null,2))+'</pre>',fold=(a,b)=>'<details><summary>'+esc(a)+'</summary>'+b+'</details>'
++const mark=b=>b?'通过':'未通过'
++const tbl=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
++const body=b=>b?(b.status==='invalid'?'已失效 · ':'')+b.text+(b.deps.length?' ← '+b.deps.join(', '):''):'∅'
++const diffs=arr=>arr?.length?arr.map(x=>'<div class="chg"><b>'+esc(x.id)+'</b><del>'+esc(body(x.before))+'</del><ins>'+esc(body(x.after))+'</ins></div>').join(''):para('未写入改动。')
++$('total').textContent=p.total
++if(p.study){
++ $('headline').hidden=false;$('headline').textContent=p.study.headline
++ $('attribution').innerHTML=para(p.study.attribution)+para(p.study.cache)
++ $('fault').innerHTML=para(p.study.fault)+para(p.study.repair)
++}
++if(p.recovery){$('recovery').hidden=false;$('recovery').textContent=p.recovery}
++$('pairText').textContent=p.pairText;$('pairTable').innerHTML=tbl(p.headings,p.pairs)
++$('status').textContent=p.statusText+(p.status==='blocked'?'　'+p.error:'')
++$('status').className=p.status==='completed'?'note':'warn'
++$('cards').innerHTML=p.summary.map(([q,a])=>'<div class="card"><h3>'+esc(q)+'</h3>'+para(a)+'</div>').join('')
++$('note').textContent=p.note;$('account').textContent=p.accounting
++const cols={io:'累计 Token',input:'输入',cache:'缓存',uncached:'未缓存',output:'输出',reasoning:'推理',workOutput:'维护输出',workVisible:'维护非推理输出',seconds:'CLI 秒数'}
++for(const [k,v] of Object.entries(cols))$('pick').add(new Option(v,k))
++function draw(){
++ const k=$('pick').value,m=Math.max(1,...p.groups.filter(g=>g.full).map(g=>g[k]||0))
++ $('bars').innerHTML=p.groups.map((g,i)=>'<div class="bar '+(i>2?'new':'')+'"><b>'+esc(g.key)+'</b><span><i style="width:'+(g.full?100*g[k]/m:0)+'%"></i></span><strong>'+fmt(g.full?g[k]:null)+'</strong></div>').join('')
++}
++$('pick').onchange=draw;draw()
++if(p.split){
++ const a=p.split
++ $('work').innerHTML='<h3>仅看两次文档更新</h3>'+para(a.explain)+'<div class="scroll">'+tbl(a.labels,a.usage)+'</div>'+para(a.charNote)+'<div class="scroll">'+tbl(a.shapes,a.chars)+'</div>'+para(a.closure)
++}
++$('table').innerHTML=tbl(['组别','完成',...Object.values(cols),'代码','文档','保持'],p.groups.map(g=>[g.key,g.calls+'/5',...Object.keys(cols).map(k=>g.full?g[k]:null),g.full?g.code+'/45':null,g.doc==null?null:g.doc+'/12',g.doc==null?null:g.preserved+'/9']))
++$('diff').innerHTML=p.groups.slice(-2).map(g=>g.updates.map(u=>fold(g.key+' · v'+u.version+'　文档 '+u.score.passed+'/6　'+u.score.changed.join('、'),para(u.answer)+para(u.summary)+diffs(u.diff)+code(u.score.tests))).join('')+(g.failures.length?fold('失败验收项',code(g.failures)):'')).join('')
++$('example').textContent=p.example
++$('sizes').innerHTML=tbl(['组别','轮次','输入字节','输出字节','合计字节'],p.sizes.map(v=>Object.values(v)))
++$('offline').textContent=p.offline
++$('count').textContent='真实模型结果　'+p.metric.n+'/6 例'
++$('metrics').innerHTML=tbl(p.measures.map(x=>x[0]),[p.measures.map(x=>x[1])])
++$('cases').innerHTML=p.pre.map((c,i)=>{
++ const r=p.results.find(x=>x.id===c.id),s=p.demos[i]
++ return fold((i+1)+'　'+c.title+'　·　实测 '+(r?mark(r.score.consistent)+'　'+fmt(r.io)+' Token':'待运行'),para(c.input)+para('应改 '+(Object.keys(c.want).join('、')||'无，报告冲突并给建议'))+para('应保留 '+c.keep.join('、'))+code(c.want)+(r?'<h3>真实提交</h3>'+diffs(r.changes)+code({score:r.score,pending:r.pending,reason:r.reason,options:r.options}):'')+'<h3>本地固定指令 · '+mark(s.score.consistent)+'</h3>'+diffs(s.changes)+(s.reason?para(s.reason+'。'+s.options.join(' / ')):''))
++}).join('')
++const key=x=>x.source+' '+x.group
++for(const k of ['全部',...new Set(p.logs.map(key))])$('filter').add(new Option(k,k))
++function show(){
++ $('calls').innerHTML=p.logs.filter(x=>$('filter').value==='全部'||key(x)===$('filter').value).map(x=>fold(key(x)+'　'+x.step+'　·　输入 '+fmt(x.input)+'　输出 '+fmt(x.output)+'　缓存 '+fmt(x.cache)+'　推理 '+fmt(x.reasoning)+'　'+fmt(x.ms)+' ms',code({id:x.request,thread:x.thread,usage:x.raw_usage,time:x.started})+'<b>提交</b>'+code(x.row.payload)+'<b>回复</b>'+code(x.row.response))).join('')||'暂无回执'
++}
++$('filter').onchange=show;show()
++$('failed').innerHTML=fold('启动或请求失败　'+p.attempts.length+' 条',code(p.attempts))
++$('tests').innerHTML=fold('本地自动化 · 通过 '+p.tests+' 项',code(p.checks))
++$('foot').textContent='历史批次 '+p.history+'　·　当前批次 '+p.trial+'　·　设计 SHA-256 '+p.design
++</script></html>
+diff --git a/files/MVP/TreeWorkspace-v0.4/data/editor/doc.json b/files/MVP/TreeWorkspace-v0.4/data/editor/doc.json
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/data/editor/doc.json
+@@ -0,0 +1,139 @@
++{
++  "versions": [
++    {
++      "version": 1,
++      "blocks": [
++        {
++          "id": "name",
++          "text": "南街咖啡",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "address",
++          "text": "南街 18 号",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "decor",
++          "text": "浅色橡木桌",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "seats",
++          "text": "24",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "gift",
++          "text": "40",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "annual",
++          "text": "480",
++          "deps": [
++            "gift"
++          ],
++          "status": "active"
++        },
++        {
++          "id": "cups",
++          "text": "100",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "price",
++          "text": "20",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "unit",
++          "text": "6",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "rent",
++          "text": "10000",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "limit",
++          "text": "12000",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "revenue",
++          "text": "60000",
++          "deps": [
++            "cups",
++            "price"
++          ],
++          "status": "active"
++        },
++        {
++          "id": "material",
++          "text": "18000",
++          "deps": [
++            "cups",
++            "unit"
++          ],
++          "status": "active"
++        },
++        {
++          "id": "profit",
++          "text": "32000",
++          "deps": [
++            "revenue",
++            "material",
++            "rent"
++          ],
++          "status": "active"
++        },
++        {
++          "id": "offer",
++          "text": "第二杯半价",
++          "deps": [],
++          "status": "active"
++        },
++        {
++          "id": "sign",
++          "text": "今日优惠：第二杯半价",
++          "deps": [
++            "offer"
++          ],
++          "status": "active"
++        }
++      ],
++      "reason": "创建",
++      "diff": []
++    }
++  ],
++  "used": [
++    "name",
++    "address",
++    "decor",
++    "seats",
++    "gift",
++    "annual",
++    "cups",
++    "price",
++    "unit",
++    "rent",
++    "limit",
++    "revenue",
++    "material",
++    "profit",
++    "offer",
++    "sign"
++  ]
++}
+\ No newline at end of file
+diff --git a/files/MVP/TreeWorkspace-v0.4/data/editor/pending-f53ab89d-8e4a-4286-b440-39e1f0fb0ce0.json b/files/MVP/TreeWorkspace-v0.4/data/editor/pending-f53ab89d-8e4a-4286-b440-39e1f0fb0ce0.json
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/TreeWorkspace-v0.4/data/editor/pending-f53ab89d-8e4a-4286-b440-39e1f0fb0ce0.json
+@@ -0,0 +1,35 @@
++{
++  "branch": "main",
++  "base": 1,
++  "id": "rent",
++  "reason": "月租超过已定上限",
++  "pending": [
++    "rent",
++    "profit",
++    "limit"
++  ],
++  "options": [
++    "与业主协商降低租金",
++    "申请调整月租上限后再改"
++  ],
++  "proposal": {
++    "ops": [
++      {
++        "op": "no-op"
++      }
++    ],
++    "conflicts": [
++      {
++        "ids": [
++          "rent",
++          "limit"
++        ],
++        "reason": "月租超过已定上限",
++        "options": [
++          "与业主协商降低租金",
++          "申请调整月租上限后再改"
++        ]
++      }
++    ]
++  }
++}
+\ No newline at end of file

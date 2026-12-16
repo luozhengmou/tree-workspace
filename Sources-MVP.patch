@@ -1,0 +1,28 @@
+diff --git a/files/MVP/BASELINE.sha256 b/files/MVP/BASELINE.sha256
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/BASELINE.sha256
+@@ -0,0 +1,11 @@
++9ab01dd8b6c729720db182c4f9c99397abed6eace7ec632ddc87a9c3b6fcaebe  data/lab/probe-07418c6a-f86c-440b-b828-f2a8ee24af5c.json
++38fd4d40bfd76cea1108183040ae356fb763bfae1286c3a924571e0a0f2592db  data/lab/probe-4fe28de1-6a99-407e-bc69-3be2a36660e8.json
++a1fbb461a2bd49ffe2d242cc4843c4d0a418a0640e132815eedec71ba23b18f1  data/lab/probe-e138d911-0bfc-45a3-bb77-c76c60600d50.json
++f80f7eda07bbe0aabfacfad904abb154af96bd2fdd1dd6f774085178ed41d276  data/lab/run-09815f7c-2ce3-411a-a133-95346968ef03.json
++51bb7db8613e1bbf21b04dcbd839e6b3c865c010a27b169bbd8353e9b91e2829  data/lab/run-0a1e7cac-8afb-458c-ad7b-5317e067992e.json
++593f76355cd9ff631edd926bfdda5c00a1e9041330d01c53c641a637135076a2  data/lab/run-344a07b4-5e54-4650-91b1-3e66bbff474e.json
++95c96ec88e5a7f67e1cdd3fa030cde16ad8ad6d04244a684fb896f25808eb780  data/lab/run-ac0fdf66-b934-4b25-920d-14eb9d166a45.json
++3b5dae72c9af426f145ead3b3a5bf1555142c8c863acfeed99a74597c791c55f  lab/tasks.js
++29f29476634b63654518746e60f40d60dec1ddf865b499548893ea1d6c4b7702  lab/repository.js
++d9ddad66ba405aa4a8b26c152d3c796ece838c3e8d038fb6d2376189d2064bb7  lab/model.js
++214608b07181729d1a94974705e01268cf0547dbdb8b00b2137f252ecac2cdfb  lab/experiment.js
+diff --git a/files/MVP/RECORDS.sha256 b/files/MVP/RECORDS.sha256
+new file mode 100644
+--- /dev/null
++++ b/files/MVP/RECORDS.sha256
+@@ -0,0 +1,7 @@
++9ab01dd8b6c729720db182c4f9c99397abed6eace7ec632ddc87a9c3b6fcaebe  data/lab/probe-07418c6a-f86c-440b-b828-f2a8ee24af5c.json
++38fd4d40bfd76cea1108183040ae356fb763bfae1286c3a924571e0a0f2592db  data/lab/probe-4fe28de1-6a99-407e-bc69-3be2a36660e8.json
++a1fbb461a2bd49ffe2d242cc4843c4d0a418a0640e132815eedec71ba23b18f1  data/lab/probe-e138d911-0bfc-45a3-bb77-c76c60600d50.json
++f80f7eda07bbe0aabfacfad904abb154af96bd2fdd1dd6f774085178ed41d276  data/lab/run-09815f7c-2ce3-411a-a133-95346968ef03.json
++51bb7db8613e1bbf21b04dcbd839e6b3c865c010a27b169bbd8353e9b91e2829  data/lab/run-0a1e7cac-8afb-458c-ad7b-5317e067992e.json
++593f76355cd9ff631edd926bfdda5c00a1e9041330d01c53c641a637135076a2  data/lab/run-344a07b4-5e54-4650-91b1-3e66bbff474e.json
++95c96ec88e5a7f67e1cdd3fa030cde16ad8ad6d04244a684fb896f25808eb780  data/lab/run-ac0fdf66-b934-4b25-920d-14eb9d166a45.json

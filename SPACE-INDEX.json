@@ -1,0 +1,794 @@
+[
+  {
+    "title": "Branch & Merge",
+    "created_at": "2026-12-15T06:52:48.192489Z",
+    "updated_at": "2026-12-15T06:53:50.499110Z",
+    "current_sequence": 1,
+    "url": "https://chatgpt.com/space/page_6b20e3bffb5c8191a5b1055cf7bd09f9",
+    "blocks": [
+      {
+        "id": "3c0e95b7-be2f-4656-b9d5-717613c54355",
+        "hash": "7e0c4b6765d774167dc75cc83b3438daf3c348c91cafb2e69559a1a1dae6ef29",
+        "kind": "markdown",
+        "length": 30
+      },
+      {
+        "id": "e194509d-5268-466b-afb1-a9f27525e8f1",
+        "hash": "9295b9c44769e73c0cf74cbca029df243ce95b9aaea85bae6ad85ceab11f8128",
+        "kind": "markdown",
+        "length": 101
+      },
+      {
+        "id": "d79a55fb-62c3-4cef-923e-1efe957970c5",
+        "hash": "6adc4933209f89bba678da886e4fe356f43f5796f253a18897271a3163bd8de8",
+        "kind": "markdown",
+        "length": 82
+      },
+      {
+        "id": "00bed0ee-75fc-4a94-9107-2020fc1e4403",
+        "hash": "3a70a9cca149a3ce78174813ff3b190bb3905ee1577d8f1091e24c4d7e0e88e1",
+        "kind": "markdown",
+        "length": 87
+      },
+      {
+        "id": "414e3ba8-9400-46bc-bdfe-bef6a61528cd",
+        "hash": "07c4978eb88759029029552418cbb5dc8a3eb4de2a7fbe8f18a59ab448a1b5cd",
+        "kind": "markdown",
+        "length": 82
+      }
+    ],
+    "history": "checkpoint_compacted",
+    "comments": 0,
+    "file": "Space-00-Home.md"
+  },
+  {
+    "title": "项目总控台",
+    "created_at": "2026-12-15T06:53:37.654976Z",
+    "updated_at": "2026-12-15T06:59:26.727563Z",
+    "current_sequence": 1,
+    "url": "https://chatgpt.com/space/page_92dfa34beddc81919a0ea836dfaec36b",
+    "blocks": [
+      {
+        "id": "184502b4-c49a-49bd-94ba-e13af3f767d4",
+        "hash": "8487bbbe84ec301c49d6057d60312719322127cd3721c0c73f0b94368ed4924f",
+        "kind": "markdown",
+        "length": 53
+      },
+      {
+        "id": "18d03278-ab7d-403f-a59e-4970a0fea6a2",
+        "hash": "0103130e257dbf0a2a3d8a95abecdb756427f3e91b3540b1ad7e1a7d97788283",
+        "kind": "markdown",
+        "length": 115
+      },
+      {
+        "id": "81860a20-2d86-4d4c-a36b-26b2d8f8d897",
+        "hash": "40e7896fb48fc612696a4c8dc6fbb791255a75c892d991e40cacf43e4d97aec3",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "9d7547a7-b1bb-45fb-88a1-d9b269cd52ce",
+        "hash": "91f0754fd350f3ceaf8f6d6149cb7e8b49ee72f47dc6cfec006673d0f2203e4f",
+        "kind": "markdown",
+        "length": 133
+      },
+      {
+        "id": "675f4119-8a41-41a8-bb07-0ea9f8ebc7e8",
+        "hash": "4b07387637a5c8e090b7c61b744686f33bfd6be66364ff109f5e162b04da7204",
+        "kind": "markdown",
+        "length": 137
+      },
+      {
+        "id": "2b60f752-a9ca-4bb1-b524-654fc06de974",
+        "hash": "e8918e728bb76803fdf0eadbb6639599027ac94e5f16f1861e2957e18af5c3e7",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "8ef8f5dc-da3d-40b4-8cfb-d310adeb1511",
+        "hash": "e31aaf2a10ead2b79f9bea3b733a42caa93a05366e833b9b379e2fbee87a72bb",
+        "kind": "markdown",
+        "length": 239
+      },
+      {
+        "id": "fc96cddb-b572-4ae9-8fb4-fec5865b6144",
+        "hash": "e48ffba1b91b43f982c83f3b3c61e68802931aae65ff663e3cb93e90a6ed4f3b",
+        "kind": "markdown",
+        "length": 10
+      },
+      {
+        "id": "f63e111e-1cdf-49be-860b-da2e38a4592e",
+        "hash": "3850918841afc81cc3f8870859bf11d4ec43dbf867cafc4c3297ec7450aa1935",
+        "kind": "markdown",
+        "length": 18
+      },
+      {
+        "id": "0f95f6f8-4654-453e-8b7b-ac2e56639653",
+        "hash": "a5222e3a042a2521e322a97edd1a1f8094a9163ad4e4bccf5eae3567505b81f4",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "aebd0504-d349-48d9-97e1-2d2f47c46b99",
+        "hash": "f4989d9f437595bc61d6e4bf1e6b68fedcde8842e6486d1f4cb87b9f7bb80d9c",
+        "kind": "markdown",
+        "length": 24
+      },
+      {
+        "id": "4a172de3-fd71-4739-96f0-fc94616572e9",
+        "hash": "99e71d717ca0be47c16b5e509fec9491f1df8ba212def9947bde7b78f567bdee",
+        "kind": "markdown",
+        "length": 21
+      },
+      {
+        "id": "22da50ba-1fe8-4d9b-a5a1-3b5c3a61db63",
+        "hash": "2b3be7e9ec034348367dce62b7e201c04bb358257dedbe463c2bf32cb4ea5188",
+        "kind": "markdown",
+        "length": 48
+      },
+      {
+        "id": "344828ce-7f34-4083-9383-3ceb7996f500",
+        "hash": "b8b5ec486a4b6dad7dd362e7892e3e1d3e6824e5a0297c4e316fd9ceec822789",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "de48d016-7754-4216-99ac-724b4c0c52f6",
+        "hash": "c72cab8ca039d19f3e4d6a4d5e33d7537e43873235150c5c3d1165057c0d74d7",
+        "kind": "markdown",
+        "length": 103
+      },
+      {
+        "id": "dc044da4-f09b-4377-903e-8c2d644b250c",
+        "hash": "569fc3edc40f03b4a92d075b475f64e9c96c311c3cbe48569bf086f3f52f260d",
+        "kind": "markdown",
+        "length": 622
+      },
+      {
+        "id": "b18e4535-25e5-4bc1-a704-fada21f07d9b",
+        "hash": "c244d2d74c21455b49211582775bcf34eac19845dc37c3d2da643a247a889f19",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "d4f83f49-fd78-4bc3-913e-46c5655abffd",
+        "hash": "155ae272d90646be23234c1948bfd82d57af695bb5d14da0eae204062afc53aa",
+        "kind": "markdown",
+        "length": 9
+      }
+    ],
+    "history": "checkpoint_compacted",
+    "comments": 0,
+    "file": "Space-01-Control.md"
+  },
+  {
+    "title": "产品主文档 V0.2",
+    "created_at": "2026-12-15T06:53:19.874706Z",
+    "updated_at": "2026-12-15T06:59:06.579261Z",
+    "current_sequence": 1,
+    "url": "https://chatgpt.com/space/page_2fb51f3019708191b270e2465bd57a66",
+    "blocks": [
+      {
+        "id": "7762fbde-85f1-4b9a-8769-575a1ebb853e",
+        "hash": "cad8130a74bd6cd4edac88614ac4cf8bd8ca5e514229bf537176663e6a9bd95b",
+        "kind": "markdown",
+        "length": 43
+      },
+      {
+        "id": "7ef5b41a-daf8-4aa5-8e20-70e3c7b00da6",
+        "hash": "7ff9d44425dc2477a9ff8f0ea4d47b37e37f0e964737689ecc40f5f2ea71a5f9",
+        "kind": "markdown",
+        "length": 21
+      },
+      {
+        "id": "14bc9c0f-8723-431a-bdf3-cb7ea6e041ca",
+        "hash": "01e5296225fb7133e73a64e92e6e384e32fb28940f0379b34a46049d5d61fcb3",
+        "kind": "markdown",
+        "length": 209
+      },
+      {
+        "id": "e3694fc6-e750-471b-806d-f04f3882b777",
+        "hash": "30321069b2e631c03905ad3c7a4c34c3d0dd94fa4711f48ea97fd6b7ae8fe59c",
+        "kind": "markdown",
+        "length": 210
+      },
+      {
+        "id": "d5bd63f4-efee-4ab6-a1e2-d274505ecf0c",
+        "hash": "2cd896664729f64578860e138d104487ecf7089faa4931ee1be2c0983b2aca0a",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "cba37863-6bf3-451a-9369-a92a1ed0d931",
+        "hash": "4c60157b05feaa89a8a2a06f5a27882849320e63b33b38fd3db14c252e3dab22",
+        "kind": "markdown",
+        "length": 158
+      },
+      {
+        "id": "f2f34348-a2b8-4376-a4f0-323c71f4dfb8",
+        "hash": "28d409b291d916c793fe11f89d3ca519f21714a468f8e034fcd4770ad6729f12",
+        "kind": "markdown",
+        "length": 177
+      },
+      {
+        "id": "1d3692c9-f57c-49e2-8233-34a73f1a0b62",
+        "hash": "d63f09a61d95f95f8ccb1a118ea916422c31f967562f16f033914c28a8ce92fd",
+        "kind": "markdown",
+        "length": 39
+      },
+      {
+        "id": "e8c2053f-d68c-449e-9fa7-90bdc4ba7df5",
+        "hash": "7b7fcc11c2a22fedd4849bc8a69eca93771c48e8bac4bf8949667412dab96c1d",
+        "kind": "markdown",
+        "length": 114
+      },
+      {
+        "id": "c50509f3-38fd-4251-892a-e2e13c75bb9a",
+        "hash": "f9f9831d3fb436398c4a73ab9b076768ae48096b772ce512f3a4829f9323f386",
+        "kind": "markdown",
+        "length": 120
+      },
+      {
+        "id": "a931fa42-7f36-4d2a-8957-f4f295de8f25",
+        "hash": "83862ca31e91ea12e0671514012e9dff098fdff7ece938c5c104a505b80946a6",
+        "kind": "markdown",
+        "length": 134
+      },
+      {
+        "id": "eb433e5b-c8ea-4b89-a551-0180e1591d8d",
+        "hash": "8ce46e600d86d044660a47b9fd7311a0df1375356936277a221cb1700cb9f19f",
+        "kind": "markdown",
+        "length": 63
+      },
+      {
+        "id": "279db413-0a17-41f1-8501-596439f82c12",
+        "hash": "16f29ae18074b1690e3958d10da2e5000d8ee0fe9665089169a0b5018e250fe6",
+        "kind": "markdown",
+        "length": 38
+      },
+      {
+        "id": "428d105e-aecc-4ea1-8583-59284b265508",
+        "hash": "d5c8c20dc7aeb0cf5c383e86d503d74d0593f212ece0e4288f9f17e9b76a9329",
+        "kind": "markdown",
+        "length": 80
+      },
+      {
+        "id": "b006429a-dca1-4804-b4f6-50634dd28954",
+        "hash": "8ede99c9ccbb86e3f5d9979f3c4478ba5215e0c4341144e99a13302e9b1667f2",
+        "kind": "markdown",
+        "length": 112
+      },
+      {
+        "id": "8cd66d97-e8e1-4a18-9a45-cf7b3ae671f9",
+        "hash": "248fb893bfaa6f093165a7ab382eec38b95973288fe2283966de13edffb3c551",
+        "kind": "markdown",
+        "length": 85
+      },
+      {
+        "id": "b8d5ea51-914f-4caa-ab7d-e407b0992b41",
+        "hash": "a1e7c8dadebe0ffbc559f2d463d32a41ce322647093a5e44d5085c3768ba90d6",
+        "kind": "markdown",
+        "length": 76
+      },
+      {
+        "id": "0622554e-0294-4db4-bb58-1f1e448f02eb",
+        "hash": "3c143623bce5008db6be7a85b375a50347428e71c98ea5c89231ceb6fc11a1e8",
+        "kind": "markdown",
+        "length": 108
+      },
+      {
+        "id": "5e21210b-5ac5-4625-a73c-de6a61b1b27e",
+        "hash": "ea6ed296179035b290897d23b047a70e8b3d12399d913036a27621386af5f548",
+        "kind": "markdown",
+        "length": 124
+      },
+      {
+        "id": "b49ac7a6-007f-4044-ac43-18f3567d772d",
+        "hash": "74b49fad76563da2d88962070110f4f0cc7a28e4cf897ae33931b6d2cb4ccee5",
+        "kind": "markdown",
+        "length": 84
+      },
+      {
+        "id": "4eb6ab5a-8693-44b3-9ec0-d0c1dd0f8c6f",
+        "hash": "700075bb1227f29d1c41ad7fec88718fc2248ec8a93a9f86f6ed56f7fee2602a",
+        "kind": "markdown",
+        "length": 79
+      },
+      {
+        "id": "2a9ad196-d3e9-4fec-85cc-6a6c83c6391c",
+        "hash": "dbac3b891eb901bfa94cb1c666db133fd36098f4d0b88d890205f33846734941",
+        "kind": "markdown",
+        "length": 91
+      },
+      {
+        "id": "18f4762c-7402-4822-8541-ebe30e419dc3",
+        "hash": "87dbb7188526c72b3bb4b73dfcc5dea8f10ab8107f8b4049c90aabf7b84c749b",
+        "kind": "markdown",
+        "length": 116
+      },
+      {
+        "id": "f703cb2b-f055-4ffb-8a9e-f033349ceeac",
+        "hash": "594ef5fede7198c111098063f9e9bde9a5bc2937031bbd74d3c7f2343372db13",
+        "kind": "markdown",
+        "length": 120
+      },
+      {
+        "id": "118153b6-47f6-4628-a60d-ae8ccf44f1f2",
+        "hash": "327370fa69f6e7d1b4a0eb38cb3f73dd083082d46eab911186098b0bb152b361",
+        "kind": "markdown",
+        "length": 107
+      },
+      {
+        "id": "393fc153-421e-48d1-8cd8-3c8ade23ee5e",
+        "hash": "33d3da52d90e3cdbd596e687fd59223c4a98ef8ca9f7476c80aa9e0b0bd776e5",
+        "kind": "markdown",
+        "length": 116
+      },
+      {
+        "id": "ab2bbbf9-eb26-4da8-853a-30a6428a95f6",
+        "hash": "b023f7cd111b5b7e148caf28bfce22ddac5ecce03ce8dea810d6e223920195ee",
+        "kind": "markdown",
+        "length": 113
+      },
+      {
+        "id": "2dc017ec-85f8-4c0f-bd39-e165055b4dc5",
+        "hash": "9d1e85a20ebe91a0d9d091632e38c799608445abf5fbe5ffbcd28f92f75d6bd4",
+        "kind": "markdown",
+        "length": 155
+      },
+      {
+        "id": "2ffbc546-4752-4ab6-93ac-5d2e482064a5",
+        "hash": "c1ea3d5b6bf136ba244585179d1e63aee8e09af74fa6c1f19872864f287157ad",
+        "kind": "markdown",
+        "length": 147
+      },
+      {
+        "id": "95386f84-ec5e-45c8-9d4e-963e034b19a7",
+        "hash": "5718ccef23dcba4ab79469433937111eb5cebc7bf80e8c6aed5c7246f5062f55",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "02d66f20-38d4-4b23-aaf9-3dfd263584e5",
+        "hash": "a6ba85e94bfd972301a0ca057da51ae74a55c7f0d57be424c427c782e5863edd",
+        "kind": "markdown",
+        "length": 84
+      },
+      {
+        "id": "77feac70-2091-4a60-aced-424b1e643a05",
+        "hash": "9a63ba580860c9ba86517c73562cdb4d9d3116193494eae4755af48effe54695",
+        "kind": "markdown",
+        "length": 81
+      },
+      {
+        "id": "06f46c29-d674-4da3-924f-db9ba3fc6701",
+        "hash": "74501813a51da7f199c763c1aefa22e5481ddcf04b852a91d4e316b2707870b5",
+        "kind": "markdown",
+        "length": 44
+      },
+      {
+        "id": "4f009d51-4c96-47ce-b8ad-76362325b654",
+        "hash": "71928ce764f5334f5968be7c489d95b8ecf81c861067c43fbf1a1b403d8636ed",
+        "kind": "markdown",
+        "length": 123
+      },
+      {
+        "id": "08a61f2c-51d0-4f35-882c-bf5d64560598",
+        "hash": "3d8e99cd85ed38597536597a6dd193f38df7be6719774fd1fa5a60281ee4bc15",
+        "kind": "markdown",
+        "length": 93
+      },
+      {
+        "id": "fd1955cc-f5a1-4eef-8c1e-c574c9ac791d",
+        "hash": "4016231b6f566cba87428b7258180baf3d9a504e5bed40d3c63fd906701268d1",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "a7fb6c3d-9762-4fa6-8173-6e2ca94f5ab5",
+        "hash": "9322476d1d5a81f432d0422fbd3c3d142b0ce86025b3cb662c2a31e07a355be6",
+        "kind": "markdown",
+        "length": 74
+      },
+      {
+        "id": "33eee4bb-6c36-41f7-a3c3-284a704436ee",
+        "hash": "f75e3c864599d350ec85dc74c97cdf9f07cd6ce3023b0ce1065d20d423fead81",
+        "kind": "markdown",
+        "length": 103
+      },
+      {
+        "id": "074ae4da-28ad-4d5c-b759-b5ad425fe3f3",
+        "hash": "897604624f5fbd6a5f211c0846cfea8dd7f18e24f1b934b39cc9153f8c013cd1",
+        "kind": "markdown",
+        "length": 168
+      },
+      {
+        "id": "1ac5a4c3-f668-45a9-9d9f-da9d6b6bc3aa",
+        "hash": "1c5a08df26d6139d1bb220cfde67fae3d2b870499e4f6e77180ea86cc4f7fce2",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "7a14d05b-a823-4272-a39b-7972bbe5d358",
+        "hash": "62b3dd6c3e97642cf7a61884878c29cb04df53b3555bb4ac33cb1983b141e828",
+        "kind": "markdown",
+        "length": 56
+      },
+      {
+        "id": "41a2c3f7-a4cd-4409-bfc6-05193c6517f8",
+        "hash": "ebe63c9808b4a8b382904e26272a0b69cfb64e3b6629bcd6101581335702d6df",
+        "kind": "markdown",
+        "length": 50
+      },
+      {
+        "id": "490a9e42-1ca8-474a-ba6f-30f37b862e00",
+        "hash": "375a2f12d8c3f727543db4774efccbf88ae96a7fb52f74acc7d326d4199b5cd8",
+        "kind": "markdown",
+        "length": 41
+      },
+      {
+        "id": "33fae5a6-3b0e-4b46-9192-cee47d2ff12c",
+        "hash": "da89cd694d63da2dc4ac72dee58a5c76d42065397f994117d595a3b89ee4e72a",
+        "kind": "markdown",
+        "length": 53
+      },
+      {
+        "id": "a3bc1072-c2ba-47dd-9a74-638a642c1bf8",
+        "hash": "2b67fd3314683ff43c60e1ddc914245730b50f4246bf820fa740988f31d83fef",
+        "kind": "markdown",
+        "length": 65
+      },
+      {
+        "id": "963498cd-176f-4873-8e3d-9044e87f9ed2",
+        "hash": "bdec5a5e05d0cbfe10b471158824bfb0c119146fb37932a19964da1f5fd5bae6",
+        "kind": "markdown",
+        "length": 65
+      },
+      {
+        "id": "24bbee29-9fdd-4d0f-8a30-28077c6b4cfe",
+        "hash": "8a274bd62f8474775fe54e6b631e3ca5a8390968b0c060d84202c50eecdc6e80",
+        "kind": "markdown",
+        "length": 30
+      },
+      {
+        "id": "dbbdc6e5-977a-4c41-9e27-a0e70fcc6be1",
+        "hash": "54f2b20ae53df8a7550d171452ed32516e4b493f62b212507a9044d68e054f68",
+        "kind": "markdown",
+        "length": 177
+      },
+      {
+        "id": "ac44ec84-a996-4f67-9465-db3065ffae47",
+        "hash": "ea5a6916f51cb2d01a71d3c91b707bf23092276899723415c0f76ddde8d4609f",
+        "kind": "markdown",
+        "length": 167
+      },
+      {
+        "id": "064bdc29-b5f7-45a9-96da-736292920ab0",
+        "hash": "9a3686c73505507bb342a537c75ce09b534689720d2a679e17378239d7c2d621",
+        "kind": "markdown",
+        "length": 277
+      },
+      {
+        "id": "06ca3f00-f72a-425d-97f4-87557c101200",
+        "hash": "8487bbbe84ec301c49d6057d60312719322127cd3721c0c73f0b94368ed4924f",
+        "kind": "markdown",
+        "length": 53
+      },
+      {
+        "id": "3f778201-023e-4dbd-8035-12df0ec980e1",
+        "hash": "f92bffff0a96de1daa268cc6c6eca42d834feec9327c453caf1dbea6c2f6072f",
+        "kind": "markdown",
+        "length": 48
+      }
+    ],
+    "history": "checkpoint_compacted",
+    "comments": 0,
+    "file": "Space-02-Product.md"
+  },
+  {
+    "title": "EXP-002｜知识依赖测试文档",
+    "created_at": "2026-12-15T07:02:02.211737Z",
+    "updated_at": "2026-12-15T07:03:54.377332Z",
+    "current_sequence": 1,
+    "url": "https://chatgpt.com/space/page_e098328d1ce08191bc5165a6d05dcab2",
+    "blocks": [
+      {
+        "id": "3ce00046-e667-471d-96c1-d1a86e2e60a7",
+        "hash": "2830507e7baf82b8b707988e8803368573d98e22f42ed24aaa7df1315e9ff61d",
+        "kind": "markdown",
+        "length": 32
+      },
+      {
+        "id": "e6b6414d-f9b5-442a-a4a5-4a8bd82c6e1f",
+        "hash": "e545dc9779965d45d4ee51ef28c141f4ca9fbb26900371ae013312748fcf9e03",
+        "kind": "markdown",
+        "length": 27
+      },
+      {
+        "id": "4afba6c8-88fc-4de0-a40b-d5349b0fb3fe",
+        "hash": "1958c6bb0f8dc36d82849a3cdbc86fa89af0e8c5a632799196c210e1fb86adad",
+        "kind": "markdown",
+        "length": 33
+      },
+      {
+        "id": "dd150b2e-95cb-4d3a-a470-abdfab0e3b41",
+        "hash": "17a12ac6f8cfc53b2996e53212f87ec82c7dd5acd08bf19dc51d6ccdddf941ee",
+        "kind": "markdown",
+        "length": 35
+      },
+      {
+        "id": "acb2f866-f901-48d8-aee3-0a337b266169",
+        "hash": "e38ecc9f16fdac208b4cdfb5708741086c49d9f1217d843caee7c0635c34396c",
+        "kind": "markdown",
+        "length": 34
+      },
+      {
+        "id": "bc675020-8656-4b2f-8400-c3a4fec0a955",
+        "hash": "f9e2e45ee8966cb38f6d66056f584ed2e6e344713c4ae8cece4b3e89ee9ef4c3",
+        "kind": "markdown",
+        "length": 34
+      },
+      {
+        "id": "732b6635-b0fa-41ec-be61-7f1ce5469e28",
+        "hash": "f2c8fd4a6fe674924e06e9bf461892d686cecb377c84eb22dd388dd24ec64825",
+        "kind": "markdown",
+        "length": 141
+      },
+      {
+        "id": "f8963c97-f3bd-4d58-b0e0-bc5e83187fdd",
+        "hash": "d8a5d6b09fbbfb8511ae886ab6016f3bd9a12125fc7d03d3defcaafa01411e7f",
+        "kind": "markdown",
+        "length": 34
+      },
+      {
+        "id": "ff823539-d3b1-445b-abe1-a87a01c52b0e",
+        "hash": "f4b9795d25ea19c23d3839d95243c0a83fc282dd55fcdbe0212a46cebfa0f03e",
+        "kind": "markdown",
+        "length": 36
+      },
+      {
+        "id": "9f323aab-f2da-46ae-b68b-e244123e4a36",
+        "hash": "e7ea0adbc716928eacb0ddbfff6434057429f54643ecba1a25c88ed697377c24",
+        "kind": "markdown",
+        "length": 37
+      }
+    ],
+    "history": "checkpoint_compacted",
+    "comments": 0,
+    "file": "Space-03-EXP002.md"
+  },
+  {
+    "title": "研究分支 01｜活文档与选择性合并",
+    "created_at": "2026-12-15T06:53:29.235334Z",
+    "updated_at": "2026-12-15T06:59:20.100532Z",
+    "current_sequence": 2,
+    "url": "https://chatgpt.com/space/page_ac0260e259d481919e2c81651b8f2548",
+    "blocks": [
+      {
+        "id": "5f7e5676-6971-49a9-a49a-06c2cd24e066",
+        "hash": "41ab2f2e4635ef7d3c846e01fa2128e41f734505286cafe4058fd1c679a381e8",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "a3c0bbc2-75e5-4079-917e-22bb48614c85",
+        "hash": "30a911e4a4cd22263aa630bea50fefbab2d5d41ab7331fbfd2554759c1888f85",
+        "kind": "markdown",
+        "length": 85
+      },
+      {
+        "id": "f34ef1c0-d7c7-4b10-80dc-dcb6fc03aae6",
+        "hash": "a48f7be7e907915cdfaebe55ef47d87ccbfd21c40038a5c6f9ac754e82213320",
+        "kind": "markdown",
+        "length": 133
+      },
+      {
+        "id": "e056c2ab-0b1a-40e4-83c9-a36e6e4b164e",
+        "hash": "49fc8bc2de09d7d9c6158d530b0f38e26ac3889cde4ed473e930c458cf4f148f",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "3d601866-af1b-412a-b1e6-5a3598543d94",
+        "hash": "9896ccfe8a68573beca19d6a5e618363f33058f8a5d6ab827644012c75653c0b",
+        "kind": "markdown",
+        "length": 42
+      },
+      {
+        "id": "f076f230-a0e6-4dd4-b247-622862ebd202",
+        "hash": "67af9ade9b119aeb6e4a4e5d3131ef14156bd0da6ef56df9f94e3d8bfad41f00",
+        "kind": "markdown",
+        "length": 42
+      },
+      {
+        "id": "ffac9f21-e187-4b00-9618-4458ddb53860",
+        "hash": "82c202ee60bd135229f0f39c0cf05a5003d9105898a6804b9395596f0cc8f883",
+        "kind": "markdown",
+        "length": 42
+      },
+      {
+        "id": "c151cc63-554a-4522-a8b9-10ed512112f0",
+        "hash": "94e57842c6578e8e0d0043b09aa804b752072d1bad25a11daf98841972609468",
+        "kind": "markdown",
+        "length": 36
+      },
+      {
+        "id": "ad1f751d-ecf8-4059-8d79-3c24c0fbed9e",
+        "hash": "547e2a47458d8e145bb073308051a41692ee1ee9d32ec3d71901720f7f5523cb",
+        "kind": "markdown",
+        "length": 36
+      },
+      {
+        "id": "d0d9f49b-5446-4714-8935-60faa0aa2b78",
+        "hash": "7ec02da37dcc87b5c723a98901fcef76fed9506aab1265e281d8c8f574ea9a37",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "8a7ef7f4-204d-4a93-8aa8-ab49a0f78f78",
+        "hash": "7afaf4040676b806cd6ba2198b9369f686e69e95f19d8d77e36dc8f1825ca440",
+        "kind": "markdown",
+        "length": 174
+      },
+      {
+        "id": "9f13cdb4-a23d-4ba2-9d22-cd32b63660c6",
+        "hash": "e9f2f2bb6e8d2a4c0b627d4d477bc9b8d8a164e501c21da916fa49c79ac7a73d",
+        "kind": "markdown",
+        "length": 15
+      },
+      {
+        "id": "bea85745-b4a0-4d03-bbe5-dfa809279218",
+        "hash": "9438da0e2fab174c7b12fa44995bb33ba04104c8496269400507c50ac3bb5214",
+        "kind": "markdown",
+        "length": 111
+      },
+      {
+        "id": "6dd89302-cc43-425f-a803-1318b5d58619",
+        "hash": "2caf770447be4e8e5123060455881e34e9df6c3e3011f0b5cb97e9363e7d16e3",
+        "kind": "markdown",
+        "length": 143
+      },
+      {
+        "id": "4e6cd50d-bb0c-4336-8682-fc9740a6881d",
+        "hash": "e3cdffd7b696bebaa9503b89c337274333047af13ef951c7f43a72645ecb8bfd",
+        "kind": "markdown",
+        "length": 54
+      },
+      {
+        "id": "806a36af-f29d-41f6-aa66-542bf7698e2d",
+        "hash": "676098576448dcaadd35d026aca36416ac3c51184f287fc1c9a29569bfce3b90",
+        "kind": "markdown",
+        "length": 39
+      },
+      {
+        "id": "b5225112-d75f-4bc8-ab07-dafbb0d3722b",
+        "hash": "f8ac660440dd5317745acb04b746a54d262babb070bb3b9583118630bdebb4e6",
+        "kind": "markdown",
+        "length": 13
+      },
+      {
+        "id": "ce140891-e40a-4a09-8d60-2eed7c1cea51",
+        "hash": "a458d9d73ccc89b3afacd7067b47b8069be0fec6ba48da810a88cbcad47adb2b",
+        "kind": "markdown",
+        "length": 90
+      },
+      {
+        "id": "93e2ccfd-a826-4b80-8eb4-7a77e6fb4848",
+        "hash": "b32a80ac5776661de2c4a91416dcc763eaf075d4d32476603a803726d4d747b5",
+        "kind": "markdown",
+        "length": 22
+      },
+      {
+        "id": "862ee441-022e-4782-ad71-8b5b9c289824",
+        "hash": "63e9d843e0b82c632c390108a1028b24c858319401d8cb68faf127d51f84d2f5",
+        "kind": "markdown",
+        "length": 156
+      },
+      {
+        "id": "dce2836c-0b37-4151-9af2-6e02b86be02b",
+        "hash": "ba8788ad2c15291205ea528b9a7ef32947e7cb41cf7a0b7656b8d1348c2dd280",
+        "kind": "markdown",
+        "length": 228
+      },
+      {
+        "id": "d10e426f-d3d4-418d-b730-fcf184eb9b06",
+        "hash": "69b64d1ad59c3308d6b47b042341bb14a81b9e2c654fe14571fbd20d5a80012a",
+        "kind": "markdown",
+        "length": 48
+      },
+      {
+        "id": "527817f0-d3b6-4dc4-a8b6-03df70746a2c",
+        "hash": "a7d4ab125efa87ecaaab5c5382f2fdcbbd43ee700a443ad9d211a22ea809dd7f",
+        "kind": "markdown",
+        "length": 39
+      },
+      {
+        "id": "192fb3b7-3c1e-478c-968d-5407e6e13807",
+        "hash": "f8ac660440dd5317745acb04b746a54d262babb070bb3b9583118630bdebb4e6",
+        "kind": "markdown",
+        "length": 13
+      },
+      {
+        "id": "1aceacf5-4acb-4e3f-9305-2bca914438f5",
+        "hash": "1abbcedb64489a5c0e8613e61ee69f7dc9074cd9b49af1ed4ea1cabd23eb0a73",
+        "kind": "markdown",
+        "length": 134
+      },
+      {
+        "id": "c6a5008f-a106-421e-b41b-8e1aaf1b3289",
+        "hash": "b32a80ac5776661de2c4a91416dcc763eaf075d4d32476603a803726d4d747b5",
+        "kind": "markdown",
+        "length": 22
+      },
+      {
+        "id": "a36d7a68-9ebd-45d0-b7ae-c319930ef84c",
+        "hash": "05394634a220d311f76d49692eba2a4e57e21bf8d43666ad5f4cf3dcda1a67bb",
+        "kind": "markdown",
+        "length": 179
+      },
+      {
+        "id": "c3cdce65-f381-433d-9efd-58e788461978",
+        "hash": "71a9bcaba0407357d62f761b871bb6cbe5069af83250bb2388a0ff2c9912bf70",
+        "kind": "markdown",
+        "length": 149
+      },
+      {
+        "id": "ab5910a1-9f92-4a81-97f5-477fdb3d5869",
+        "hash": "1d9ff35c13db675f9a695cd70539713aa9568923291040dacb8f7ee18133ea12",
+        "kind": "markdown",
+        "length": 184
+      },
+      {
+        "id": "7bffff24-2280-43b0-853f-bb479198f8eb",
+        "hash": "412762206b2e67154a5bfc88e94280e837881ef1ba2b49ea13a98aecff264100",
+        "kind": "markdown",
+        "length": 51
+      },
+      {
+        "id": "e518ca3c-8338-484b-ac69-fb549ce6367c",
+        "hash": "a7d4ab125efa87ecaaab5c5382f2fdcbbd43ee700a443ad9d211a22ea809dd7f",
+        "kind": "markdown",
+        "length": 39
+      },
+      {
+        "id": "eee91c29-f263-48c2-82ab-9a428f40a35e",
+        "hash": "160b7c92db46860c7938e2a2205ea4f20478031cdec1f2649d678d3a9ce28296",
+        "kind": "markdown",
+        "length": 664
+      },
+      {
+        "id": "301af121-e60a-43cb-9177-8f54881218b8",
+        "hash": "0300232344f81fa570aacb59a5935ceba35a69b24c92afb331a04edf1074dd3f",
+        "kind": "markdown",
+        "length": 212
+      },
+      {
+        "id": "2019dcba-9b7f-42be-b6f5-edf7ef31fa39",
+        "hash": "6d72960fa69bb9d0fd58abe814cdbb8b81e363f65e204136f29129eda22fd163",
+        "kind": "markdown",
+        "length": 19
+      },
+      {
+        "id": "c9c7aa1a-f1b9-4bd0-9a1e-7f97a7226f2b",
+        "hash": "ba0d9c5bf40f9c59c6261e8d8c54adc108550383dac2a0a948af86beecb15251",
+        "kind": "markdown",
+        "length": 273
+      },
+      {
+        "id": "7e1a90d6-6127-48a8-b029-24ade03f659e",
+        "hash": "11177447529c8be0127d869a0e24ec969f7f491ff6679de21c844ce59254aa1f",
+        "kind": "markdown",
+        "length": 200
+      },
+      {
+        "id": "81889579-5fb4-47e8-b492-bb68375b6ac9",
+        "hash": "8560bba719ec980de5354ab19631df34f4608ffaa127dbbd2542a28597abb49d",
+        "kind": "markdown",
+        "length": 146
+      }
+    ],
+    "history": "checkpoint_compacted",
+    "comments": 0,
+    "file": "Space-04-Research.md"
+  }
+]

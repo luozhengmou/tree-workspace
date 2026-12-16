@@ -1,0 +1,800 @@
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test/transport.test.js b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test/transport.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test/transport.test.js
+@@ -0,0 +1,111 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {Duplex} from 'node:stream'
++import {createServer} from 'node:http'
++import {handler} from '../server.js'
++import {Store} from '../src/store.js'
++import {service} from '../src/service.js'
++import {endpoint,openAI} from '../src/openai.js'
++import {defaults} from '../src/workspace.js'
++import {stats,usageOf,costOf} from '../src/metrics.js'
++import {messagesForModel} from '../src/context.js'
++
++const base='https://example.invalid/v1'
++const usage={prompt_tokens:100,completion_tokens:20,total_tokens:120,prompt_tokens_details:{cached_tokens:60},completion_tokens_details:{reasoning_tokens:4}}
++const sse=(items)=>new Response(new ReadableStream({
++  start(controller){
++    const buf=new TextEncoder().encode(items.map(x=>'data: '+(typeof x==='string'?x:JSON.stringify(x))+'\r\n\r\n').join(''))
++    for(let i=0;i<buf.length;i+=3)controller.enqueue(buf.slice(i,i+3))
++    controller.close()
++  }
++}),{headers:{'x-request-id':'fixture-id','Content-Type':'text/event-stream'}})
++const event=content=>({choices:[{delta:{content}}]})
++async function setup(t,transport){
++  const db=new Store(':memory:')
++  t.after(()=>db.close())
++  const key=crypto.randomUUID()
++  const real=openAI({key,base,transport})
++  const api=service(db,{real,base,hasKey:true,delay:0})
++  await api({type:'settings',config:{...defaults,temperature:0,max_tokens:128,provider:'openai-compatible',pricing:{input:2,output:10,read:1}}})
++  const id=db.list()[0].id
++  const ask=(kind='chat')=>api({type:'generate',project:id,kind,input:'查询'})
++  return {db,api,key,id,ask,read:()=>db.get(id).requests.at(-1)}
++}
++test('OpenAI 兼容协议夹具 · 多字节拆包、鉴权、精确快照、用量、价格与合并调用',async t=>{
++  const sent=[]
++  const {api,key,db,id,ask,read}=await setup(t,(url,init)=>{
++    sent.push({url,...init})
++    const content=sent.length===1?'中文🙂':JSON.stringify({summary:'增量',changes:[{op:'add',after:'新结论'}]})
++    return sse([event(content),{choices:[{finish_reason:'stop'}]},{choices:[],usage},'[DONE]'])
++  })
++  await ask()
++  const r=read()
++  assert.equal(r.response,'中文🙂')
++  assert.equal(sent[0].url,base+'/chat/completions')
++  assert.equal(sent[0].headers.Authorization,'Bearer '+key)
++  const body=JSON.parse(sent[0].body)
++  assert.deepEqual(body.messages,messagesForModel(r.context_snapshot))
++  assert.equal(body.stream_options.include_usage,true)
++  assert.equal(body.temperature,0)
++  assert.equal(body.max_completion_tokens,128)
++  assert.equal(r.provider_request_id,'fixture-id')
++  assert.equal(r.estimated_cost,340/1e6)
++  assert.equal(r.cached_write_tokens,null)
++  assert.equal(r.reasoning_tokens,4)
++  await ask('merge')
++  const p=db.get(id)
++  assert.equal(p.proposals.length,1)
++  assert.equal(p.requests.length,2)
++  const s=stats(p.requests)
++  assert.equal(s.uncached,80);assert.equal(s.hit,0.6);assert.equal(s.input,200)
++  assert.equal(JSON.stringify(await api({type:'init'})).includes(key),false)
++})
++test('供应商缺失数据保持 null，拒绝不安全的远程地址',()=>{
++  const raw=usageOf({prompt_tokens:0})
++  assert.equal(raw.input_tokens,0)
++  assert.equal(raw.total_tokens,null)
++  assert.equal(costOf({...raw,output_tokens:10},{read:0,input:1,output:2}),null)
++  assert.throws(()=>endpoint('http://example.invalid/v1'))
++  assert.throws(()=>endpoint('https://user:pass@example.invalid'))
++  assert.equal(endpoint('http://localhost:8080/v1/'),'http://localhost:8080/v1/chat/completions')
++})
++test('错误、截断和无效提案有独立日志，不丢已返回用量',async t=>{
++  const replies=[new Response('sensitive body',{status:401}),sse([event('部分')]),sse([event('非 JSON'),{usage},'[DONE]'])]
++  const {ask,read,db,id}=await setup(t,()=>replies.shift())
++  await ask();assert.match(read().error,/401/);assert.doesNotMatch(read().error,/sensitive/)
++  await ask();assert.match(read().error,/断开/)
++  await ask('merge')
++  assert.equal(read().input_tokens,100)
++  assert.equal(read().request_status,'failed')
++  assert.equal(db.get(id).proposals.length,0)
++  assert.equal(db.get(id).requests.length,3)
++})
++// Feed a real HTTP/1.1 parser & ServerResponse through a memory duplex. No listening socket needed.
++function http(server,path,body,extra='',host='127.0.0.1:4173'){
++  return new Promise((resolve,reject)=>{
++    let out=''
++    const stream=new Duplex({read(){},write(buf,enc,done){out+=buf.toString();done()}})
++    stream.on('error',reject)
++    stream.on('finish',()=>resolve(out))
++    server.emit('connection',stream)
++    const payload=body?JSON.stringify(body):''
++    stream.push(Buffer.from((body?'POST':'GET')+' '+path+' HTTP/1.1\r\nHost: '+host+'\r\nConnection: close\r\nContent-Type: application/json\r\nX-Tree: 1\r\n'+extra+'Content-Length: '+Buffer.byteLength(payload)+'\r\n\r\n'+payload))
++  })
++}
++test('真实 HTTP 解析器内存连接 · 页面资源、同源限制、API 与 NDJSON',async t=>{
++  const db=new Store(':memory:')
++  t.after(()=>db.close())
++  const api=service(db,{delay:0})
++  const server=createServer(handler(api,4173))
++  for(const path of ['/','/app.js','/view.js','/metrics.js','/style.css'])assert.match(await http(server,path),/^HTTP\/1.1 200/)
++  assert.match(await http(server,'/.env'),/^HTTP\/1.1 404/)
++  assert.match(await http(server,'/api',{type:'init'},'Origin: https://example.invalid\r\n'),/^HTTP\/1.1 403/)
++  assert.match(await http(server,'/api',{type:'init'},'','example.invalid'),/^HTTP\/1.1 403/)
++  assert.match(await http(server,'/api',{type:'init'}),/咖啡店经营方案/)
++  const response=await http(server,'/api',{type:'generate',project:db.list()[0].id,input:'50 杯'})
++  assert.match(response,/application\/x-ndjson/)
++  assert.match(response,/"type":"start"[\s\S]*"type":"delta"[\s\S]*"type":"end"/)
++  const events=response.split('\n').filter(line=>line.startsWith('{')).map(line=>JSON.parse(line))
++  assert.match(events.filter(e=>e.type==='delta').map(e=>e.chunk).join(''),/30,000/)
++  assert.equal(events.at(-1).status,'success')
++})
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/server.js b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/server.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/server.js
+@@ -0,0 +1,59 @@
++import {createServer} from 'node:http'
++import {existsSync,readFileSync,mkdirSync} from 'node:fs'
++import {fileURLToPath} from 'node:url'
++import {Store} from './src/store.js'
++import {service} from './src/service.js'
++import {openAI} from './src/openai.js'
++const root=fileURLToPath(new URL('.',import.meta.url))
++const files={'/':'web/index.html','/app.js':'web/app.js','/style.css':'web/style.css','/view.js':'web/view.js','/metrics.js':'src/metrics.js'}
++const types={html:'text/html',js:'text/javascript',css:'text/css'}
++export function handler(api,port){
++  const hosts=['127.0.0.1:'+port,'localhost:'+port]
++  return async(req,res)=>{
++    res.setHeader('Cache-Control','no-store')
++    res.setHeader('X-Content-Type-Options','nosniff')
++    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'")
++    const host=req.headers.host
++    const reply=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj))}
++    if(!hosts.includes(host)||(req.headers.origin&&req.headers.origin!=='http://'+host))return reply(403,{error:'仅限本机同源请求'})
++    if(req.method==='GET'&&Object.hasOwn(files,req.url)){
++      const f=files[req.url]
++      res.writeHead(200,{'Content-Type':types[f.split('.').pop()]+'; charset=utf-8'})
++      return res.end(readFileSync(root+f))
++    }
++    if(req.method!=='POST'||req.url!=='/api'||req.headers['content-type']!=='application/json'||req.headers['x-tree']!=='1')return reply(404,{error:'接口不存在'})
++    try{
++      const chunks=[]
++      let length=0
++      for await(const chunk of req){
++        if((length+=chunk.length)>8*1024*1024)throw Error('请求过大')
++        chunks.push(chunk)
++      }
++      const a=JSON.parse(Buffer.concat(chunks).toString())
++      const abort=new AbortController()
++      res.on('close',()=>{if(!res.writableEnded)abort.abort()})
++      const result=await api(a,event=>{
++        if(!res.headersSent)res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'})
++        res.write(JSON.stringify(event)+'\n')
++      },abort.signal)
++      if(res.headersSent)res.end()
++      else reply(200,result)
++    }catch(e){
++      if(res.headersSent)res.end(JSON.stringify({type:'error',error:e.message})+'\n')
++      else reply(400,{error:e.message})
++    }
++  }
++}
++if(import.meta.main){
++  process.umask(0o077)
++  if(existsSync(root+'.env'))process.loadEnvFile(root+'.env')
++  const env=process.env,port=Number(env.TREE_PORT||4173)
++  const base=env.TREE_BASE_URL||'https://api.openai.com/v1'
++  const real=openAI({base,key:env.TREE_API_KEY})
++  mkdirSync(root+'data',{recursive:true})
++  const store=new Store(root+'data/tree.sqlite')
++  const api=service(store,{real,model:env.TREE_MODEL,base,hasKey:!!env.TREE_API_KEY})
++  const server=createServer(handler(api,port))
++  server.on('error',e=>{console.error('启动失败',e.message);store.close();process.exitCode=1})
++  server.listen(port,'127.0.0.1',()=>console.log('Tree Workspace  http://127.0.0.1:'+port))
++}
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/style.css b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/style.css
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/style.css
+@@ -0,0 +1,167 @@
++*{box-sizing:border-box}
++:root{--ink:#222d2a;--muted:#747f7c;--line:#e4e9e6;--green:#176c54;--light:#e5f3ec;--bg:#f6f8f7;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
++body,h1,h2,h3,h4,p,ul{margin:0}
++body{background:white}
++#app{height:100dvh;min-width:900px;display:flex;flex-direction:column}
++button,input,textarea,select{font:inherit;color:inherit}
++button,.row,.pane,.bar,.brand,.tools,.modes,.node,.project,.model,.branchTag,.meta,.links,.actions,.docFoot,.pane b,.pane small,.docFoot span,dialog header,dialog footer{display:flex;align-items:center;gap:8px}
++button{background:none;border:1px solid transparent;border-radius:8px;cursor:pointer;justify-content:center;padding:6px 10px;font-size:13px;font-weight:500;white-space:nowrap;transition:background .13s,color .13s}
++button:hover,.node:hover{background:#eaf0ed}
++button:focus-visible,summary:focus-visible{outline:2px solid #4c9d84}
++button:active{transform:translateY(1px)}
++.i{flex:none;vertical-align:middle}
++button.square{padding:6px;color:#657570}
++button.tiny{font-size:12px;color:var(--muted);padding:3px 5px;gap:4px}
++button.tiny svg{width:15px;height:15px}
++button.full{justify-content:flex-start;padding:10px 12px;width:100%;white-space:normal;text-align:left}
++button.border,.new{border-color:#dce3df;background:white;box-shadow:0 1px 2px #20393008}
++button.border:hover,.new:hover{background:#f0f5f2}
++button.soft{background:var(--light);color:var(--green)}
++button.soft:hover{background:#d4ebe0}
++button.primary{background:var(--green);color:white;padding:7px 16px}
++button.primary:hover{background:#0f5541}
++button.danger,.warning{color:#aa493c;background:#fff1ed}
++.warning{padding:9px;border-radius:7px}
++.bar{height:64px;flex:none;border-bottom:1px solid var(--line);padding:0 22px;justify-content:space-between;position:relative}
++.brand{font-size:17px;font-weight:680;letter-spacing:-.55px;gap:10px}
++.brand span,.orbit{display:grid;place-items:center}
++.brand span{background:var(--green);color:white;border-radius:10px;width:33px;height:33px;box-shadow:inset 0 1px 2px #ffffff45}
++.modes{background:#f1f4f2;border-radius:10px;padding:4px;gap:3px}
++.modes button{color:#69736f;padding:5px 16px;white-space:pre}
++.modes .selected{background:white;color:var(--green);font-weight:650;box-shadow:0 1px 4px #1d47331c;border-color:#e1e7e3}
++.tools{color:#43534d;gap:12px}
++.grid{display:grid;grid-template-columns:clamp(212px,18vw,272px) minmax(360px,1fr) clamp(320px,29vw,510px);flex:1;min-height:0}
++aside,main,.chat{display:flex;flex-direction:column;min-height:0;min-width:0}
++aside{background:var(--bg);border-right:1px solid var(--line);padding:19px 14px 0}
++.project{background:white;border:1px solid #dce3df;padding:5px 4px 5px 9px;border-radius:10px;box-shadow:0 1px 3px #19322505;gap:1px}
++.grow{flex:1;min-width:0;overflow:hidden;justify-content:flex-start;padding:6px 3px}
++.project .grow{font-size:14px;font-weight:600;gap:9px}
++.project svg.coffee,.project svg.folder{background:#f6ecdf;color:#99673f;border-radius:6px;width:26px;height:26px;padding:4px}
++.subtle{font-size:12px;color:var(--muted);margin:24px 5px 10px 10px;font-weight:550}
++.row,.docFoot,dialog header{justify-content:space-between}
++nav{overflow:auto;min-height:65px;flex-shrink:1}
++ul{padding:0;list-style:none}
++li{position:relative}
++li>ul{margin-left:13px;padding-left:10px;border-left:1px solid #d7dfda}
++li>ul>li:before{content:"";position:absolute;top:19px;left:-10px;width:13px;border-top:1px solid #d7dfda}
++.node{gap:0;border-radius:8px;margin:2px 0;height:39px;padding-right:4px;min-width:145px}
++.node>i,.node>.tiny:first-child{width:25px;flex:none}
++.node .grow{gap:9px;color:#47544e;font-size:13.5px}
++.node button:hover,.project button:hover{background:transparent;color:var(--green)}
++.node .grow svg{color:#84928c}
++.node .tiny:last-child{opacity:0}
++.node:hover .tiny,.node.active .tiny,.node:focus-within .tiny{opacity:1}
++.node.active{background:#daf0e5}
++.node.active button,.node.active .grow svg{color:#16694d;font-weight:600}
++.new{margin:19px 4px;color:#50645b}
++.bottom{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:#54615c;flex:none}
++.model{border-top:1px solid var(--line);margin-top:10px;padding:17px 4px 18px 13px;gap:10px}
++.model div{min-width:0;flex:1;overflow:hidden}
++.model b{display:block;font-size:13px;color:#374640;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
++small,.hint{font-size:12px;color:var(--muted);font-weight:400}
++.dot{width:7px;height:7px;background:#4d9b78;border-radius:50%;box-shadow:0 0 0 4px #deeee6}
++.pane{height:60px;border-bottom:1px solid var(--line);padding:0 20px;gap:7px;flex:none}
++.pane b{font-size:15px;font-weight:620;gap:9px}
++.pane b svg,.branchTag svg,.meta svg{color:var(--green)}
++.pane .border{padding:4px 10px;font-size:12px;gap:6px}
++.pane .border svg{width:15px}
++.pane small{gap:3px}
++.spacer{flex:1}
++.v{color:#62716b;background:#f1f4f2;padding:1px 7px;font:12px/1.65 ui-monospace,monospace;border-radius:5px}
++#paper,#messages{flex:1;overflow:auto;min-height:0}
++article{max-width:820px;margin:auto;padding:clamp(26px,3.2vw,60px) clamp(25px,3.6vw,68px) 72px;line-height:1.9;overflow-wrap:anywhere;color:#414d48;font-size:15px}
++article h1,.bubble h1{font-size:clamp(25px,2.1vw,36px);letter-spacing:-.6px;line-height:1.35;margin:0 0 13px;color:#1e2e28}
++h2{font-size:19px;margin:30px 0 10px;color:#23312c;font-weight:650}
++h3{font-size:17px;margin:18px 0 8px}
++h4{margin:19px 0 8px}
++article p{margin:8px 0}
++.ordinal{color:var(--green);font-size:.77em;letter-spacing:.04em;margin-right:12px;font-variant-numeric:tabular-nums}
++blockquote{margin:12px 0 25px;color:#718078;border-left:3px solid #9fc9b5;padding-left:12px;font-size:14px}
++.bullet{margin:5px 0}
++.bullet>span{color:var(--green);margin-right:10px}
++.tick{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid #b8c6bf;border-radius:4px;vertical-align:middle}
++.tick.checked{background:var(--green);color:white;border:none}
++.table{overflow:auto;margin:13px 0;border:1px solid #dfe6e2;border-radius:10px}
++table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6;text-align:left}
++th,td{padding:10px 13px}
++th{background:#f4f7f5;font-weight:550;color:#66766d}
++td{border-top:1px solid #e5eae7}
++article td:nth-child(2){font-weight:600;color:var(--green)}
++#editor{height:100%;border:0;border-radius:0;padding:30px;resize:none;font:15px/1.9 ui-monospace,monospace;box-shadow:none}
++.docFoot{font-size:12px;color:var(--muted);padding:10px 22px;border-top:1px solid var(--line)}
++.chat{border-left:1px solid var(--line);background:#fbfcfb}
++.chat .pane{background:white}
++.branchTag{margin:16px 20px 0;gap:7px;color:var(--green);font-size:13px}
++.branchTag strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550}
++#messages{padding:14px 20px 20px}
++.empty{margin:clamp(24px,9vh,165px) auto 0;max-width:330px;text-align:center}
++.orbit{margin:0 auto;width:54px;height:54px;border-radius:19px;background:linear-gradient(135deg,#d8efe5,#f3f9f6);color:var(--green);border:1px solid #d3eadd;box-shadow:0 0 0 7px #f0f7f3;transform:rotate(-7deg)}
++.empty h3{margin-top:23px;font-size:18px}
++.empty p{font-size:13px;line-height:1.8;color:#78817d;margin:0 auto 23px;max-width:270px}
++.suggest{font-size:13px;white-space:normal;text-align:left;background:white;border:1px solid var(--line);color:#4a5a53;flex-direction:row-reverse;justify-content:space-between;width:100%;margin:8px 0;padding:11px 12px;border-radius:10px}
++.suggest svg{color:#7b9386;width:15px}
++.msg{margin-bottom:22px;overflow-wrap:anywhere}
++.meta{font-size:12px;font-weight:600;gap:6px;color:#4e6057;margin-bottom:6px}
++.meta small{font-size:11px}
++.mine{text-align:right}
++.mine .meta,.mine .links{justify-content:flex-end}
++.bubble,#live{font-size:14px;line-height:1.85}
++#live{white-space:pre-wrap}
++.bubble p+p,.bubble .bullet+p,.bubble button{margin-top:10px}
++.mine .bubble{display:inline-block;text-align:left;max-width:95%;border-radius:14px 14px 3px 14px;padding:9px 14px;background:#e2f2ea;color:#174d39}
++.bubble h1,.bubble h2{font-size:16px}
++.links{margin:6px -4px;gap:3px}
++.compose{padding:12px 18px 15px}
++.actions{margin:0 0 10px;gap:6px}
++.actions button{font-size:12px;padding:5px 9px}
++.entry{border:1px solid #d6dfda;box-shadow:0 2px 6px #182d2310;background:white;border-radius:15px;padding:10px}
++.entry:focus-within{border-color:#71a891;box-shadow:0 0 0 3px #e8f4ee}
++.entry textarea{border:none;resize:none;padding:4px 4px 8px;height:76px;box-shadow:none}
++.entry .tiny{overflow:hidden;max-width:78%;justify-content:flex-start}
++#submit button{width:34px;height:34px;border-radius:11px;padding:0}
++#submit svg.stop{fill:white}
++.compose>small{display:block;text-align:center;margin-top:10px;font-size:11px}
++dialog{border:1px solid var(--line);border-radius:17px;width:490px;padding:0;max-width:94vw;color:var(--ink);box-shadow:0 22px 100px #16231e30}
++dialog::backdrop{background:#14261e42;backdrop-filter:blur(3px)}
++dialog.wide{width:850px}
++form{display:flex;flex-direction:column;max-height:87dvh}
++dialog header,dialog footer{padding:15px 22px;flex:none}
++dialog header{border-bottom:1px solid var(--line);font-size:16px}
++dialog footer{justify-content:flex-end;border-top:1px solid var(--line)}
++dialog section{padding:20px 24px;overflow:auto;min-height:0;overflow-wrap:anywhere}
++dialog p{margin:10px 0;line-height:1.8}
++label{display:block;font-size:13px;margin:0 0 14px}
++input,textarea,select{display:block;border:1px solid #d8e0dc;border-radius:8px;background:white;width:100%;padding:8px 10px;outline:none}
++input:focus,select:focus,textarea:focus{border-color:#58957d;box-shadow:0 0 0 3px var(--light)}
++label input,label textarea,label select{margin-top:6px}
++textarea{height:98px;resize:vertical}
++label.inline,.choices label{display:flex;gap:10px;align-items:flex-start}
++input[type=checkbox]{width:auto;accent-color:var(--green)}
++.choices{max-height:250px;overflow:auto}
++.choices label{padding:9px;background:var(--bg);border-radius:7px}
++.choices small{display:block}
++.cols,.filters,.metrics,.history{display:grid;gap:10px;grid-template-columns:1fr 1fr}
++.filters,.metrics.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}
++.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
++.metrics div{padding:13px;background:var(--bg);border-radius:10px;font-size:12px;color:#61716a}
++.metrics b{display:block;color:var(--green);font-size:18px}
++details{border-top:1px solid var(--line);padding:12px 0}
++summary{cursor:pointer;font-weight:550}
++summary small{float:right}
++pre,.diff{font:13px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:9px;overflow:hidden}
++pre{padding:12px}
++.line{padding:1px 12px;color:#748078}
++.line.add{background:#dcf4e6;color:#155c3d}
++.line.del{background:#ffe6e1;color:#9d372c}
++.history{grid-template-columns:210px minmax(0,1fr)}
++.history>div{max-height:58vh;overflow:auto}
++.history article{padding:12px 0;font-size:14px}
++.chart{height:88px;display:flex;align-items:end;gap:4px;border-bottom:1px solid #a1b7af;overflow:auto}
++.chart button{flex:1 0 5px;max-width:35px;border-radius:4px 4px 0 0;background:#65ad90;padding:0}
++.chart button:hover{background:var(--green)}
++#toast{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:10px;background:#243d33;color:white;opacity:0;pointer-events:none;transition:opacity .15s;z-index:100}
++#toast.on{opacity:1}
++@media(max-width:1030px){.pane{padding:0 12px;gap:3px}.pane #saved{display:none}.modes button{padding:5px 9px}aside{padding:14px 9px 0}.grid{grid-template-columns:200px minmax(355px,1fr) 320px}}
++@media(max-height:690px){.model,.bottom{padding-top:4px;padding-bottom:4px}.bottom button.full{padding:5px}.new{margin:6px}.subtle{margin-top:8px}.empty{margin-top:6px}.empty h3{margin:9px 0}.empty p{margin-bottom:9px}.entry textarea{height:56px}}
++
++.formError{margin:8px 20px 0}.modes button,.meta,.branchTag,dialog header{min-width:0;overflow-wrap:anywhere}.project,.model{flex-shrink:0}
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/app.js b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/app.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/web/app.js
+@@ -0,0 +1,378 @@
++import {esc,icon,btn,time,num,tags,statuses,modeNames,sources,markdown,diff} from './view.js'
++import {stats,csv} from './metrics.js'
++
++const $=s=>document.querySelector(s), main=$('#app'), dialog=$('#modal')
++let p,config,projects,base,hasKey,offline,branch,doc,editing=false,busy=null
++let refs=[],draft='',dirty=false,saving,timer,noticeTimer,filter={},previewKind='chat'
++const folds=new Set(),drafts=new Map()
++const mergeDefault='整理当前讨论中的有效结论，生成修改提案。'
++const requestBy=id=>p.requests.find(x=>x.request_id===id)
++const branchBy=id=>p.branches.find(x=>x.id===id)
++const branchName=id=>branchBy(id)?.name||'项目'
++const versionBy=v=>p.versions[v-1]
++function notice(msg){
++  clearTimeout(noticeTimer)
++  if(dialog.open){
++    const box=dialog.querySelector('.formError')
++    if(box){ box.textContent=msg; box.hidden=false; return }
++  }
++  $('#toast').textContent=msg
++  $('#toast').className='on'
++  noticeTimer=setTimeout(()=>$('#toast').className='',4200)
++}
++async function call(type,data={},onEvent){
++  const payload={project:p?.id,type,...data}
++  if(window.localTree)return window.localTree(payload,onEvent)
++  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Tree':'1'},body:JSON.stringify(payload)})
++  if(!res.ok)throw Error((await res.json()).error)
++  if(!onEvent)return res.json()
++  let tail='',end=false
++  for await(const part of res.body.pipeThrough(new TextDecoderStream())){
++    const lines=(tail+part).split('\n')
++    tail=lines.pop()
++    for(const line of lines){
++      if(!line)continue
++      const event=JSON.parse(line)
++      if(event.type==='error')throw Error(event.error)
++      if(event.type==='end')end=true
++      onEvent(event)
++    }
++  }
++  if(!end)throw Error('连接中断，请检查请求日志')
++}
++function bindProject(next){
++  const prev=branch?.id
++  if(prev)drafts.set(prev,{draft,refs})
++  p=next
++  branch=branchBy(p.active[p.mode])
++  doc=p.versions.at(-1)
++  if(prev!==branch.id){
++    draft=drafts.get(branch.id)?.draft||''
++    refs=drafts.get(branch.id)?.refs||[]
++  }
++  localStorage.setItem('tree-last',p.id)
++}
++async function init(project=localStorage.getItem('tree-last')){
++  const data=await call('init',{project})
++  ;({projects,config,base,hasKey,offline}=data)
++  bindProject(data.project)
++  render()
++}
++function modal(title,body,actions='',wide=false){
++  dialog.className=wide?'wide':''
++  dialog.innerHTML=`<form><header><b>${esc(title)}</b>${btn('close','','close','','关闭')}</header><div class="warning formError" hidden></div><section>${body}</section>${actions?'<footer>'+actions+'</footer>':''}</form>`
++  if(!dialog.open)dialog.showModal()
++  dialog.querySelector('section').scrollTop=0
++  dialog.querySelector('[autofocus]')?.focus()
++}
++const ok=(label,action,id='')=>btn('close','取消')+btn(action,label,'','primary',label,id)
++const field=(label,name,value='',multi=false,placeholder='')=>`<label>${label}${multi?`<textarea name="${name}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`:`<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autofocus>`}</label>`
++const select=(key,items,value)=>`<select name="${key}">${items.map(([id,n])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(n)}</option>`).join('')}</select>`
++function tree(parent=null){
++  const all=p.branches.filter(x=>x.mode===p.mode&&!x.deleted)
++  return '<ul>'+all.filter(x=>x.parent===parent).map(x=>{
++    const children=all.some(c=>c.parent===x.id),fold=folds.has(x.id)
++    return `<li><div class="node ${branch.id===x.id?'active':''}">
++      ${children?btn('fold','',fold?'right':'down','tiny','展开或收起',x.id):'<i></i>'}
++      ${btn('choose',x.name,p.mode==='C'?(parent?'branch':'tree'):'chat','grow',x.name,x.id)}
++      ${btn('manage','','more','tiny','分支管理',x.id)}</div>
++      ${children&&!fold?tree(x.id):''}</li>`
++  }).join('')+'</ul>'
++}
++function render(){
++  const c=p.mode==='C',pending=p.proposals.filter(q=>q.status==='pending')
++  const badge=config.provider==='mock'?'模拟模型':config.model
++  const pos=main.dataset?.project===p.id?($('#paper')?.scrollTop||0):0
++  if(main.dataset)main.dataset.project=p.id
++  main.innerHTML=`<header class="bar"><div class="brand"><span>${icon('logo',22)}</span>Tree Workspace</div>
++    <div class="modes">${Object.entries(modeNames).map(([k,v])=>btn('switch',k+'  '+v,'',p.mode===k?'selected':'',v,k)).join('')}</div>
++    <div class="tools">${btn('stats','实验监控','stats')+btn('settings','','settings','','模型设置')}</div></header>
++    <div class="grid"><aside><div class="project">${btn('projects',p.name,p.name.includes('咖啡')?'coffee':'folder','grow','切换项目')}${btn('projects','','down','','项目列表')}</div>
++    <div class="row subtle"><span>${c?'研究分支':'会话列表'}</span>${btn('root','','plus','tiny',c?'新建根节点':'新建会话')}</div>
++    <nav>${tree()}</nav>
++    ${btn('child',c?'新建子分支':'开始新会话','plus','new')}
++    <div class="bottom">
++    ${btn('pending','合并提案'+(pending.length?'  ·  '+pending.length:''),'merge','full')}
++    ${btn('project','项目与全局约束','folder','full')}
++    ${btn('guide','使用指南','help','full')}
++    <div class="model"> <span class="dot"></span><div><b>${esc(badge)}</b><small>${offline?'离线版 · 本机浏览器':config.provider==='mock'?'本地模拟 · SQLite':'OpenAI 兼容接口'}</small></div>${btn('settings','','settings','','模型配置')}</div></div></aside>
++    <main><div class="pane"><b>${icon('doc')} 共享活文档</b><span class="v" id="version">v${doc.version}</span><div class="spacer"></div>
++    <small id="saved">${icon('check',14)} 已保存</small>
++    ${doc.source==='merge'?btn('undo','','undo','','撤销最近合并'):''}
++    ${btn('history','','clock','','版本历史')+btn('edit',editing?'预览':'编辑',editing?'eye':'edit','border')}</div>
++    <div id="paper">${editing?`<textarea id="editor" aria-label="Markdown 编辑器" spellcheck="false">${esc(doc.content)}</textarea>`:`<article>${markdown(doc.content)||'<p>点击编辑开始编写 Markdown。</p>'}</article>`}</div>
++    <div class="docFoot"><span>${icon('layers',14)} 所有分支共享</span><span id="letters">${num(doc.content.length)} 字符</span></div></main>
++    <section class="chat"><div class="pane"><b>${icon('spark',19)} AI 对话</b><div class="spacer"></div>${btn('preview','上下文','layers','border','检查即将发送的上下文')}</div>
++    <div class="branchTag">${icon(c?'branch':'chat',15)}<strong>${esc(branch.name)}</strong>${btn('manage','','more','tiny','编辑目标与名称',branch.id)}</div>
++    <div id="messages"></div>
++    <div class="compose"><div class="actions">${btn('merge','生成提案','merge','soft','从讨论生成文档修改提案')}
++    ${c?btn('refs','引用'+(refs.length?' · '+refs.length:''),'link','','引用其他分支的消息'):''}</div>
++    <div class="entry"><textarea id="input" aria-label="对话输入" placeholder="${config.provider==='mock'?'输入消息，体验模拟对话…':'在当前会话中输入消息…'}">${esc(draft)}</textarea>
++    <div class="row">${btn('settings',badge,'box','tiny','模型配置')}<span id="submit">${btn('send','','arrow','primary','发送')}</span></div></div>
++    <small>Enter 发送 · Shift + Enter 换行</small></div></section></div>`
++  $('#paper').scrollTop=pos
++  showMessages()
++  if(editing)$('#editor').focus()
++}
++function showMessages(){
++  const ms=p.messages.filter(m=>m.branch===branch.id)
++  const isCoffee=doc.content.includes('100 杯')&&p.mode!=='A'
++  const questions=isCoffee?['日销量改为 50 杯，会影响哪些指标？','如何降低试营业期间的固定成本？']:['梳理当前目标与约束','列出需要验证的关键假设']
++  const empty=`<div class="empty"><div class="orbit">${icon('spark',28)}</div><h3>从这里开始讨论</h3>
++    <p>${esc(branch.goal||({C:'对话仅保留在当前分支。确认提案后，结论将写入共享文档。',A:'当前会话按预算读取历史，普通对话不读取共享文档。',B:'新会话从当前文档开始，不继承旧会话。'})[p.mode])}</p>
++    ${questions.map((t,i)=>btn('prompt',t,'right','suggest',t,String(i))).join('')}</div>`
++  $('#messages').innerHTML=ms.length?ms.map(m=>{
++    const mine=m.role==='user',r=requestBy(m.request),q=p.proposals.find(q=>q.request===r.request_id)
++    return `<div class="msg ${mine?'mine':''}"><div class="meta">${mine?'你':icon('spark',15)+' '+esc(r.provider==='mock'?'AI · 模拟':r.model)}<small>${time(m.time).split(' ').at(-1)}</small></div>
++      <div class="bubble">${!mine&&q?`<b>${esc(q.summary)}</b>${btn('proposal',statuses[q.status]+' · 查看差异','merge','soft','查看提案',q.id)}`:markdown(m.content)}</div>
++      <div class="links">${!mine?btn('inspect','上下文','layers','tiny','检查本次调用',m.request):''}
++      ${p.mode==='C'&&m.kind==='chat'&&m.status==='success'?btn('fork','分支','branch','tiny','从此消息新建分支',m.id):''}
++      ${!mine&&m.kind==='chat'&&m.status==='success'?btn('extract','提案','merge','tiny','以此回答生成提案',m.id):''}</div>
++      ${!mine&&r.error?'<p class="warning">'+esc(r.error)+'</p>':''}</div>`
++  }).join(''):empty
++  scrollEnd()
++}
++function scrollEnd(){const box=$('#messages');box.scrollTop=box.scrollHeight}
++
++
++function chooseMessages(allowed,selected=[]){
++  const ms=p.messages.filter(m=>allowed(m)&&m.kind==='chat'&&m.status==='success')
++  return ms.length?`<div class="choices">${ms.map(m=>`<label><input name="ids" type="checkbox" value="${m.id}" ${selected.includes(m.id)?'checked':''}><div><small>${esc(branchName(m.branch))} · ${m.role==='user'?'你':'AI'} · ${time(m.time)}</small>${esc(m.content)}</div></label>`).join('')}</div>`:'<p class="hint">暂无可选消息</p>'
++}
++function newNode(parent,selected=[]){
++  const c=p.mode==='C'
++  modal(c?parent?'新建子分支':'新建根节点':'开始新会话',
++    field(c?'分支名称':'会话名称','name','',false,c?'例如：收入预测':'输入会话主题')+
++    (c?field('目标与局部状态','goal','',true,'仅在此分支加载'):'')+
++    (parent?'<b>从父分支继承</b><p class="hint">只加载勾选的消息，默认不复制历史。</p>'+chooseMessages(m=>m.branch===parent,selected):''),ok('创建','create',parent||''))
++}
++function proposal(id){
++  const q=p.proposals.find(x=>x.id===id),stale=q.base!==doc.version&&q.status==='pending'
++  modal('文档修改提案 · '+statuses[q.status],`<small>${esc(branchName(q.branch))} · v${q.base} · ${time(q.time)} · ${requestBy(q.request).provider==='mock'?'模拟':'模型'}</small>
++    <p>${esc(q.summary)}</p>${stale?'<p class="warning">版本冲突，当前为 v'+doc.version+'。请基于最新文档重新生成。</p>':''}
++    ${q.conflicts.map(x=>'<p class="warning">冲突 · '+esc(x)+'</p>').join('')}
++    <div class="diff">${diff(versionBy(q.base).content,q.content)}</div>`,
++    btn('inspect','查看上下文','layers','','查看上下文',q.request)+(q.status==='pending'?btn('reject','拒绝','','danger','拒绝',id)+(!stale&&!q.conflicts.length?btn('accept','接受并合并','check','primary','接受并合并',id):''):btn('close','关闭')),true)
++}
++function history(v=doc.version){
++  const old=versionBy(v)
++  modal('版本历史',`<div class="history"><div>${p.versions.slice().reverse().map(x=>btn('version','v'+x.version+' · '+sources[x.source]+'  '+time(x.time),'',x.version===v?'soft':'','查看版本',x.version)).join('')}</div>
++    <div><small>${esc(branchName(old.branch))} · ${time(old.time)}</small>
++    ${old.source==='merge'?btn('proposal','查看来源提案','merge','','来源提案',old.link):''}
++    <article>${markdown(old.content)}</article></div></div>`,v===doc.version?btn('close','完成'):ok('恢复为新版本','restore',v),true)
++}
++function settings(){
++  const price=(key,name)=>field(name,key,config.pricing[key]??'',false,'未配置')
++  modal('模型设置',`<label>模型供应商${select('provider',offline?[['mock','Mock · 本地模拟']]:[['mock','Mock · 本地模拟'],['openai-compatible','OpenAI-compatible']],config.provider)}</label>
++    <p class="hint">${offline?'此文件仅支持模拟。在项目目录执行 npm start 后可连接真实模型。':'服务地址　'+esc(base)+'<br>API Key　'+(hasKey?'后端已配置':'未配置')+'<br>请在后端 .env 设置 TREE_BASE_URL 和 TREE_API_KEY，重启后生效。密钥不会发往浏览器。'}</p>
++    ${field('Model ID','model',config.model)}
++    <div class="cols">${field('Temperature','temperature',config.temperature??'',false,'模型默认')+field('最大输出 Token','max_tokens',config.max_tokens??'',false,'模型默认')}</div>
++    ${field('输入预算（本地估算 Token）','budget',config.budget)}
++    <label class="inline"><input type="checkbox" name="include_usage" ${config.include_usage?'checked':''}>请求流式用量数据</label>
++    <details><summary>费用估算 · 美元 / 百万 Token</summary>
++    <p class="hint">输入和输出均填写才估算。缓存读写单价留空时按输入单价计。</p>
++    <div class="cols">${price('input','输入')+price('output','输出')+price('read','缓存读取')+price('write','缓存写入')}</div></details>`,ok('保存设置','saveSettings'))
++}
++function inspector(snapshot,r){
++  const s=snapshot
++  const metrics=r?`<div class="metrics">${[['实际输入',r.input_tokens],['实际输出',r.output_tokens],['实际总量',r.total_tokens],['缓存读取',r.cached_read_tokens],['缓存写入',r.cached_write_tokens],['推理',r.reasoning_tokens]].map(([k,v])=>`<div>${k}<b>${num(v)}</b></div>`).join('')}</div>`:''
++  modal(r?'上下文检查器 · '+statuses[r.request_status]:'上下文预览 · 尚未调用',`
++  ${r?`<small>${esc(r.provider+' / '+r.model)} · ${r.experiment_mode} · ${time(r.timestamp)} · ${r.kind==='merge'?'合并':'对话'}</small>`:'<p class="hint">输入为空时使用占位文本估算。可在下方切换合并预览。</p>'}
++  <h3>本地估算 ${num(s.estimated_tokens)} Token</h3><p class="hint">预算 ${num(s.budget)} · ${s.document_version?'共享文档 v'+s.document_version:'未读取文档'} · 已排除 ${s.omitted} 条本会话历史</p>
++  ${metrics}${r?'<p class="hint">— 表示供应商未报告。耗时 '+num(r.latency_ms)+' ms · 费用估算 '+(r.estimated_cost==null?'—':'$'+r.estimated_cost.toFixed(6))+'</p>':''}
++  ${s.sections.map(x=>`<details><summary>${tags[x.type]} · ${x.role} <small>≈ ${num(x.estimate)} Token</small></summary>
++  ${x.id?'<small>'+esc(branchName(x.branch))+' · '+x.id+'</small>':''}<pre>${esc(x.content)}</pre></details>`).join('')}
++  ${r?'<details><summary>完整请求记录</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details>':''}`,
++  (r?'':btn('togglePreview',previewKind==='chat'?'预览合并请求':'预览普通对话'))+btn('close','关闭'),true)
++}
++function rows(){
++  return p.requests.filter(r=>['branch_id','experiment_mode','experiment_id','provider'].every(k=>!filter[k]||r[k]===filter[k]))
++}
++function monitor(){
++  const list=rows(),s=stats(list)
++  const max=Math.max(1,...list.map(x=>x.context_snapshot.estimated_tokens))
++  const items=(key,label,options)=>select(key,[['',label],...options],filter[key]||'')
++  const formatMs=n=>n==null?'—':(n/1000).toFixed(2)+' s'
++  const tiles=[['调用 / 真实',s.count+' / '+s.real],['实际输入',num(s.input)],['实际输出',num(s.output)],['缓存命中率',s.hit==null?'—':(s.hit*100).toFixed(1)+'%'],['未缓存输入',num(s.uncached)],['估算费用',s.cost==null?'—':'$'+s.cost.toFixed(6)],['调用耗时合计',formatMs(s.latency)],['任务跨度',formatMs(s.elapsed)]]
++  modal('实验监控',`<div class="row"><span>当前实验　${esc(p.experiment_id)}</span>${btn('experiment','切换实验','edit')}</div>
++    <div class="filters">${items('experiment_mode','所有模式',Object.entries(modeNames))+items('branch_id','整个项目',p.branches.map(b=>[b.id,b.mode+' · '+b.name+(b.deleted?' (已删除)':'')]))+
++    items('experiment_id','所有实验',[...new Set(p.requests.map(r=>r.experiment_id))].map(id=>[id,id]))+items('provider','所有供应商',[['mock','仅模拟'],['openai-compatible','仅真实']])}</div>
++    <div class="metrics four">${tiles.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
++    <p class="hint">实际用量与费用只统计真实调用。缺少任一必要值时显示 —。任务跨度从首次发起至末次结束，含等待时间。</p>
++    <h4>请求上下文 · 本地估算 Token</h4>
++    ${list.length?`<div class="chart">${list.map((r,i)=>`<button type="button" data-act="inspect" data-id="${r.request_id}" style="height:${Math.max(3,100*r.context_snapshot.estimated_tokens/max)}%" title="#${i+1} · ${r.context_snapshot.estimated_tokens} Token"></button>`).join('')}</div>
++    <div class="table"><table><thead><tr><th>时间</th><th>模式 / 分支</th><th>请求</th><th>估算</th><th>实际输入 / 输出</th><th>状态</th></tr></thead><tbody>${list.reverse().map(r=>`<tr><td>${time(r.timestamp)}</td><td>${r.experiment_mode} · ${esc(r.branch_name)}</td><td>${r.provider==='mock'?'模拟 ':''}${r.kind==='chat'?'对话':'合并'}</td><td>${num(r.context_snapshot.estimated_tokens)}</td><td>${num(r.input_tokens)} / ${num(r.output_tokens)}</td><td>${btn('inspect',statuses[r.request_status],'','soft','查看调用',r.request_id)}</td></tr>`).join('')}</tbody></table></div>`:'<p>暂无符合条件的请求。</p>'}`,
++    btn('json','导出 JSON','doc','border')+btn('csv','导出 CSV','doc','primary'),true)
++}
++function download(format){
++  const list=rows()
++  if(!list.length)throw Error('暂无可导出的请求')
++  const a=document.createElement('a')
++  a.href=URL.createObjectURL(new Blob([format==='csv'?csv(list):JSON.stringify(list,null,2)],{type:format==='csv'?'text/csv;charset=utf-8':'application/json'}))
++  a.download='tree-'+p.id.slice(0,8)+'.'+format
++  a.click()
++  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
++}
++
++async function flush(){
++  clearTimeout(timer)
++  if(saving)await saving
++  if(!dirty)return
++  const content=$('#editor').value
++  $('#saved').textContent='保存中…'
++  saving=call('edit',{base:doc.version,content}).then(next=>{
++    bindProject(next)
++    dirty=$('#editor').value!==content
++    $('#version').textContent='v'+doc.version
++    $('#saved').textContent=dirty?'待保存':'✓ 已保存'
++    $('#letters').textContent=num(content.length)+' 字符'
++    $('[data-act=undo]')?.remove()
++  }).catch(e=>{$('#saved').textContent='未保存';throw e}).finally(()=>saving=null)
++  await saving
++  if(dirty)await flush()
++}
++async function mutate(type,data,message){
++  const result=await call(type,data)
++  dialog.close()
++  bindProject(result)
++  projects=projects.map(x=>x.id===p.id?{id:p.id,name:p.name}:x)
++  if(type==='accept'||type==='restore'||type==='undo')editing=false
++  render()
++  if(message)notice(message)
++}
++function payload(kind,input=draft.trim()){
++  return {branch:branch.id,kind,refs,input:input||(kind==='merge'?mergeDefault:'（本次输入）')}
++}
++async function generateUI(kind,input=draft.trim(),retain=false){
++  if(!input&&kind==='chat')throw Error('请输入消息')
++  const args=payload(kind,input)
++  busy={id:null}
++  if($('#editor'))$('#editor').disabled=true
++  $('#input').disabled=true
++  $('#submit').innerHTML=btn('stop','','stop','primary','停止生成')
++  dialog.close()
++  $('.empty')?.remove()
++  $('#messages').insertAdjacentHTML('beforeend',`<div class="msg mine"><div class="bubble">${esc(args.input)}</div></div><div class="msg"><div class="meta">${icon('spark')} ${kind==='merge'?'正在整理提案…':'正在生成…'}</div><div id="live"></div><div id="track"></div></div>`)
++  scrollEnd()
++  let result
++  try{
++    await call('generate',args,e=>{
++      if(e.type==='start'){
++        busy.id=e.request.request_id
++        busy.request=e.request
++        const s=e.request.context_snapshot
++        $('#track').innerHTML=btn('live','已读取 '+s.sections.length+' 项 · ≈ '+s.estimated_tokens+' Token','layers','tiny')
++        if(busy.cancel)call('stop',{id:busy.id}).catch(x=>notice(x.message))
++      }
++      if(e.type==='delta'&&kind==='chat')$('#live').textContent+=e.chunk
++      if(e.type==='end')result=e
++      scrollEnd()
++    })
++    if(result?.status==='success'){if(!retain)draft='';refs=[]}
++  }finally{
++    busy=null
++    dialog.close()
++    await init(p.id)
++    const prop=p.proposals.find(x=>x.request===result?.id)
++    if(prop)proposal(prop.id)
++    else $('#input').focus()
++  }
++}
++async function act(action,id,el){
++  if(action==='close')return dialog.close()
++  if(action==='stop'){
++    if(busy?.id)await call('stop',{id:busy.id})
++    else if(busy)busy.cancel=true
++    return
++  }
++  if(action==='live')return inspector(busy.request.context_snapshot,busy.request)
++  if(busy)throw Error('正在生成，请先停止或等待完成')
++  await flush()
++  if(busy)return
++  const form=dialog.open?new FormData($('dialog form')):new FormData()
++  const f=Object.fromEntries(form),ids=form.getAll('ids')
++  switch(action){
++    case 'fold':folds.has(id)?folds.delete(id):folds.add(id);render();break
++    case 'projects':modal('项目列表',projects.map(x=>btn('open',x.name,'folder',x.id===p.id?'full soft':'full',x.name,x.id)).join(''),btn('new','新建项目','plus','primary'));break
++    case 'new':case 'project':{
++      const add=action==='new'
++      modal(add?'新建项目':'项目与全局约束',field('项目名称','name',add?'':p.name)+field('全局约束 · 各模式共用','constraints',add?'':p.constraints,true),ok(add?'创建项目':'保存',add?'add':'update'))
++      break
++    }
++    case 'open':case 'add':{
++      if(action==='add')id=(await call('new',f)).id
++      dialog.close();filter={};editing=false;await init(id);break
++    }
++    case 'update':await mutate('project',f);break
++    case 'switch':await mutate('mode',{mode:id});break
++    case 'choose':await mutate('select',{id});break
++    case 'root':newNode(null);break
++    case 'child':case 'fork':newNode(p.mode==='C'?branch.id:null,action==='fork'?[id]:[]);break
++    case 'create':folds.delete(id);await mutate('create',{...f,parent:id,inherit:ids});break
++    case 'manage':{
++      const b=branchBy(id)
++      modal(p.mode==='C'?'分支管理':'会话管理',field('名称','name',b.name)+(p.mode==='C'?field('目标与局部状态','goal',b.goal,true)+
++        (b.inherit.length?'<details><summary>已继承 '+b.inherit.length+' 条消息</summary>'+b.inherit.map(mid=>'<p>'+esc(p.messages.find(m=>m.id===mid)?.content)+'</p>').join('')+'</details>':''):''),
++        btn('confirmDelete','删除','bin','danger','删除',id)+(p.mode==='C'?btn('sub','子分支','plus','','新建子分支',id):'')+btn('rename','保存','','primary','保存',id))
++      break
++    }
++    case 'sub':newNode(id);break
++    case 'rename':await mutate('rename',{id,...f});break
++    case 'confirmDelete':modal('删除「'+branchName(id)+'」？','该节点及其子分支将从导航移除，未处理提案会被拒绝。版本记录和实验日志仍保留。',ok('确认删除','delete',id));break
++    case 'delete':await mutate('delete',{id});break
++    case 'edit':editing=!editing;render();break
++    case 'history':case 'version':history(Number(id)||doc.version);break
++    case 'restore':await mutate('restore',{version:Number(id),base:doc.version},'已恢复为新版本');break
++    case 'undo':await mutate('undo',{base:doc.version},'已撤销合并，原版本保留');break
++    case 'pending':modal('合并提案',p.proposals.slice().reverse().map(q=>btn('proposal',statuses[q.status]+' · '+branchName(q.branch)+' · v'+q.base+' · '+time(q.time),'merge','full','查看差异',q.id)).join('')||'暂无提案。在右侧讨论后点击「生成提案」。');break
++    case 'proposal':proposal(id);break
++    case 'accept':case 'reject':await mutate(action,{id},action==='accept'?'已合并到共享文档':'已拒绝提案');break
++    case 'refs':
++      modal('引用其他分支','<p class="hint">仅追加至下一次请求。不会载入对方的完整历史。</p>'+chooseMessages(m=>m.branch!==branch.id&&branchBy(m.branch).mode==='C'&&!branchBy(m.branch).deleted,refs),ok('确认引用','applyRefs'));break
++    case 'applyRefs':refs=ids;dialog.close();render();break
++    case 'prompt':draft=el.textContent;$('#input').value=draft;$('#input').focus();break
++    case 'send':await generateUI('chat');break
++    case 'merge':await generateUI('merge');break
++    case 'extract':await generateUI('merge','依据这条回答整理成文档增量提案：\n'+p.messages.find(m=>m.id===id).content,true);break
++    case 'preview':case 'togglePreview':
++      previewKind=action==='preview'||previewKind==='merge'?'chat':'merge'
++      inspector(await call('preview',payload(previewKind)));break
++    case 'inspect':{const r=requestBy(id);inspector(r.context_snapshot,r);break}
++    case 'stats':monitor();break
++    case 'experiment':modal('切换实验',field('实验 ID · 仅影响后续调用','name',p.experiment_id),ok('保存','changeExperiment'));break
++    case 'changeExperiment':filter={};await mutate('experiment',f);monitor();break
++    case 'json':case 'csv':download(action);break
++    case 'settings':settings();break
++    case 'saveSettings':{
++      const value=k=>f[k]?.trim()?Number(f[k]):null
++      for(const k of ['temperature','max_tokens','budget','input','output','read','write'])if(Number.isNaN(value(k)))throw Error('请检查数值格式')
++      config=await call('settings',{config:{provider:f.provider,model:f.model,temperature:value('temperature'),max_tokens:value('max_tokens'),budget:value('budget'),include_usage:!!f.include_usage,pricing:{input:value('input'),output:value('output'),read:value('read'),write:value('write')}}})
++      dialog.close();render();notice('模型设置已保存');break
++    }
++    case 'guide':modal('使用指南',`<h3>从讨论到确认</h3><p>左上角切换或创建项目。中间编辑 Markdown，停顿后自动保存。右侧输入消息后点发送，点击「上下文」核对输入。</p><p>例：在咖啡店示例发送「日销量改为 50 杯」，再点「生成提案」。检查两项变化，接受后切到另一分支查看版本。</p>
++      <h3>三种模式</h3><p>A 只加载当前会话历史，生成提案时另读文档。B 读取文档并按阶段开启会话。C 读取文档、本分支近 8 轮和选定引用。各模式共享已确认文档。</p>
++      <h3>模拟指令</h3><p>输入「更新：旧文本 => 新文本」「删除：原文」或「冲突：原因」后直接点生成提案。其他内容默认追加。模拟不消耗 API 额度。</p>
++      <p>若需公平对比，使用相同初始文档的独立项目，固定模型和参数。导出的日志包含原始上下文，请妥善保管。</p>`);break
++  }
++}
++document.addEventListener('click',e=>{
++  const el=e.target.closest('[data-act]')
++  if(el)act(el.dataset.act,el.dataset.id,el).catch(err=>notice(err.message))
++})
++document.addEventListener('input',e=>{
++  if(e.target.id==='input')draft=e.target.value
++  if(e.target.id==='editor'){
++    dirty=true;clearTimeout(timer);$('#saved').textContent='待保存'
++    timer=setTimeout(()=>flush().catch(e=>notice(e.message)),600)
++  }
++})
++dialog.addEventListener('change',e=>{
++  if(e.target.closest('.filters')){filter[e.target.name]=e.target.value;monitor()}
++})
++dialog.addEventListener('submit',e=>{e.preventDefault();dialog.querySelector('footer .primary')?.click()})
++document.addEventListener('keydown',e=>{
++  if(!e.isComposing&&e.target.id==='input'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#submit button').click()}
++  if((e.metaKey||e.ctrlKey)&&e.key==='s'&&editing){e.preventDefault();flush().catch(err=>notice(err.message))}
++})
++window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=true}})
++init().catch(e=>{main.textContent='无法载入工作区：'+e.message})
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/.gitignore b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/.gitignore
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/.gitignore
+@@ -0,0 +1,6 @@
++data/
++.env
++.env.*
++!.env.example
++.DS_Store
++*.sqlite*
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/package.json b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/package.json
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/package.json
+@@ -0,0 +1,13 @@
++{
++  "name": "tree-workspace",
++  "version": "0.1.0",
++  "private": true,
++  "type": "module",
++  "engines": {"node": ">=24.2"},
++  "scripts": {
++    "start": "node server.js",
++    "pretest": "node offline.js",
++    "test": "node --test test/*.test.js",
++    "offline": "node offline.js"
++  }
++}
+diff --git a/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test-output.txt b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test-output.txt
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.1-expanded/TreeWorkspace/test-output.txt
+@@ -0,0 +1,31 @@
++
++> tree-workspace@0.1.0 pretest
++> node offline.js
++
++
++> tree-workspace@0.1.0 test
++> node --test test/*.test.js
++
++✔ OpenAI 兼容协议夹具 · 多字节拆包、鉴权、精确快照、用量、价格与合并调用 (11.748792ms)
++✔ 供应商缺失数据保持 null，拒绝不安全的远程地址 (0.150208ms)
++✔ 错误、截断和无效提案有独立日志，不丢已返回用量 (3.2465ms)
++✔ 真实 HTTP 解析器内存连接 · 页面资源、同源限制、API 与 NDJSON (5.783209ms)
++✔ 离线构建 · 模拟前端事件完成输入、发送、查看差异、合并、检查与重载 (43.059875ms)
++✔ 离线构建 · 项目表单、编辑后切换自动保存、新分支、模式和设置 (2.264708ms)
++✔ 完整流程 · 项目、初次合并、双分支隔离、二次合并与跨分支读取 (12.193042ms)
++✔ 仅继承选定消息，跨分支引用仅当前调用，全局项目边界 (2.088458ms)
++✔ 三种模式使用相同提示词，A 无文档且保留长历史，B 新阶段隔离，C 只保留 8 轮 (23.711833ms)
++✔ 提案可拒绝、撤销、恢复，过期提案和手动保存冲突被拒 (2.371667ms)
++✔ 删除、重叠、重复定位、非法响应与增量合并安全 (0.20925ms)
++✔ 重命名、根节点、多层子树软删除，保留审计记录 (0.131375ms)
++✔ 停止流式输出并排除未完成轮次，生成时锁定写入 (40.860541ms)
++✔ 磁盘 SQLite 关闭重开后恢复全部实体与中断状态 (6.220167ms)
++✔ Markdown 与 Diff 转义用户 HTML，CSV 处理引号和公式 (0.360375ms)
++ℹ tests 15
++ℹ suites 0
++ℹ pass 15
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 137.608708

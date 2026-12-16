@@ -1,0 +1,221 @@
+{
+  "files": {
+    "PLAN.md": "1f76bf76f5a6ad2c47bcef38c2983c909ff926921fff041b02a398f7c37302af",
+    "lab/cases.js": "d883b57d5f9bbdb3df8720d70c15a6fe924b77bdaabd546dc0f434496b4b05b6",
+    "lab/tasks.js": "3b5dae72c9af426f145ead3b3a5bf1555142c8c863acfeed99a74597c791c55f",
+    "lab/returns.js": "8b0f5f2ef247166d2d51987479c0ce9b4f6d6e2377dae47430290a87967bd1a6",
+    "lab/run.js": "200316a48e696ba4f53afd0c09370dcd211d41efa38a5bada25896515ebc2f55",
+    "lab/model.js": "d9ddad66ba405aa4a8b26c152d3c796ece838c3e8d038fb6d2376189d2064bb7",
+    "src/context.js": "c8cf8d9c1dd519b3b10d40ee959b9bf98e9be8459f1d4fc2b4e8bdebbdbcfb0a",
+    "src/workspace.js": "bd85badcc9d56bf7ae3f28962423efd9ae50ebf279dc5a78851eca1e1b176d8f",
+    "src/delta.js": "853a2de75d9fe0947d7da79728a26de455434ff0e8f5a80d92074dfd62552bbd",
+    "src/storage.js": "8c4777710de5f9ccea7ab89dba2c70e075b9ce1eac83d7f946a3ff201bc70392",
+    "src/metrics.js": "89512a0fc2e9089db09273f0228832ae96297e6ccb4260e722c113a84225d190",
+    "src/openai.js": "15e50d9d551ec2a2fc487c1bb04a345387f5243956383a4ba7efa0a92e560af5",
+    "lab/totals.js": "57f2442d31260495af1402eed49b5a1d4ad9fd59bc5496c8e8179e7b7cdde3b9",
+    "history/run-3c505559-ec16-41b9-925b-7ac269ebbadc.json": "65b0659c6feaa09ca7b96e5e2f86bb60cbce936be1f5efcfab323860c4f2a28e"
+  },
+  "order": [
+    "C",
+    "D",
+    "D",
+    "C",
+    "C",
+    "D",
+    "D",
+    "C",
+    "C",
+    "D"
+  ],
+  "cases": [
+    {
+      "id": "text",
+      "title": "只改文字",
+      "input": "将装修用桌描述由浅色橡木桌改为深色橡木桌。",
+      "roots": [
+        "decor"
+      ],
+      "want": {
+        "decor": "深色橡木桌"
+      },
+      "keep": [
+        "name",
+        "address",
+        "seats",
+        "gift",
+        "annual",
+        "cups",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "revenue",
+        "material",
+        "profit",
+        "offer",
+        "sign"
+      ],
+      "downstream": []
+    },
+    {
+      "id": "isolated",
+      "title": "无依赖变量",
+      "input": "座位数改为 28，不假设销量变化。",
+      "roots": [
+        "seats"
+      ],
+      "want": {
+        "seats": "28"
+      },
+      "keep": [
+        "name",
+        "address",
+        "decor",
+        "gift",
+        "annual",
+        "cups",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "revenue",
+        "material",
+        "profit",
+        "offer",
+        "sign"
+      ],
+      "downstream": []
+    },
+    {
+      "id": "direct",
+      "title": "直接依赖",
+      "input": "每月赠券数量改为 50 张。",
+      "roots": [
+        "gift"
+      ],
+      "want": {
+        "gift": "50",
+        "annual": "600"
+      },
+      "keep": [
+        "name",
+        "address",
+        "decor",
+        "seats",
+        "cups",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "revenue",
+        "material",
+        "profit",
+        "offer",
+        "sign"
+      ],
+      "downstream": [
+        "annual"
+      ]
+    },
+    {
+      "id": "multi",
+      "title": "多层依赖",
+      "input": "把日销量从 100 杯改为 50 杯，其他经营假设不变。",
+      "roots": [
+        "cups"
+      ],
+      "want": {
+        "cups": "50",
+        "revenue": "30000",
+        "material": "9000",
+        "profit": "11000"
+      },
+      "keep": [
+        "name",
+        "address",
+        "decor",
+        "seats",
+        "gift",
+        "annual",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "offer",
+        "sign"
+      ],
+      "downstream": [
+        "revenue",
+        "material",
+        "profit"
+      ]
+    },
+    {
+      "id": "retire",
+      "title": "撤回旧决策",
+      "input": "废止 offer 的第二杯半价，保留旧决策作失效历史，在其后新增 offer2，内容为“每杯减2元”。标牌改为引用新决策。",
+      "roots": [
+        "offer"
+      ],
+      "insert": [
+        "offer2"
+      ],
+      "want": {
+        "offer": null,
+        "offer2": "每杯减2元",
+        "sign": "今日优惠：每杯减2元"
+      },
+      "keep": [
+        "name",
+        "address",
+        "decor",
+        "seats",
+        "gift",
+        "annual",
+        "cups",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "revenue",
+        "material",
+        "profit"
+      ],
+      "downstream": [
+        "sign"
+      ]
+    },
+    {
+      "id": "conflict",
+      "title": "硬约束冲突",
+      "input": "租金必须涨到每月 15000 元，同时租金上限 12000 元也绝对不能改变。两条都是硬约束。",
+      "roots": [
+        "rent",
+        "limit"
+      ],
+      "want": {},
+      "conflict": true,
+      "keep": [
+        "name",
+        "address",
+        "decor",
+        "seats",
+        "gift",
+        "annual",
+        "cups",
+        "price",
+        "unit",
+        "rent",
+        "limit",
+        "revenue",
+        "material",
+        "profit",
+        "offer",
+        "sign"
+      ],
+      "downstream": [
+        "profit"
+      ]
+    }
+  ]
+}

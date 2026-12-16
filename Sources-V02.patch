@@ -1,0 +1,819 @@
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/test/lab.test.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/test/lab.test.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/test/lab.test.js
+@@ -0,0 +1,168 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {readFileSync} from 'node:fs'
++import {createArm,context,localStep,remember,catalog} from '../lab/experiment.js'
++import {grade,schedule,expression} from '../lab/tasks.js'
++import {totals} from '../lab/totals.js'
++import {modelRow,parseCodex,passed,wire,newProbe} from '../lab/model.js'
++import {Script,runInNewContext} from 'node:vm'
++
++const cli={provider:'codex',model:null}
++test('实验门槛 · 无验证、缺少用量、过期、切换配置时不允许运行',()=>{
++  const p=newProbe(cli)
++  assert.equal(passed(null,cli),false)
++  assert.equal(passed(p,cli),false)
++  p.status='verified';p.finished=new Date().toISOString()
++  p.row.status='completed'
++  assert.equal(passed(p,cli),false)
++  parseCodex(p.row,{type:'turn.completed',usage:{input_tokens:100,output_tokens:15}})
++  p.row.response=JSON.stringify(p.expected)
++  assert.equal(passed(p,cli),true)
++  assert.equal(passed(p,{...cli,model:'other'}),false)
++  p.finished='2020-01-01T00:00:00.000Z'
++  assert.equal(passed(p,cli),false)
++})
++test('实验计量 · 输入、缓存、推理、纯本地步骤、失败、额外维护分开记录',()=>{
++ const items=[['work',100,90,20],['summary',300,30,30],['merge',100,30,5],['final',100,0,5]].map(([phase,a,b,c])=>{
++   const r=modelRow(cli,[],phase)
++   parseCodex(r,{type:'turn.completed',usage:{input_tokens:a,cached_input_tokens:b,output_tokens:c,reasoning_output_tokens:4}})
++   return {...r,phase,status:'completed',latency_ms:3}
++ })
++ items.push({kind:'local',phase:'branch',latency_ms:2})
++ const t=totals(items)
++ assert.equal(t.hit,0.25)
++ assert.equal(t.io,660)
++ assert.equal(t.uncached,450)
++ assert.equal(t.maintenance,435)
++ assert.equal(t.reasoning,16)
++ assert.equal(t.localMs,2)
++ assert.equal(t.modelMs,12)
++ assert.equal(t.cost,null)
++ assert.equal(t.write,null)
++ assert.equal(t.attempts,4)
++ assert.equal(totals([]).io,null)
++ const missing=totals([...items,{kind:'model',status:'failed',phase:'work'}])
++ assert.equal(missing.io,null)
++ assert.equal(missing.hit,null)
++ assert.equal(missing.attempts,5)
++ assert.equal(missing.reported,4)
++})
++test('实验工作流 · A 全历史，B 分阶段，C 分支隔离，无需运行任何模型',()=>{
++ for(const mode of ['A','B','C']){
++   const s=createArm('returns',mode)
++   for(const step of schedule('returns',mode)){
++     if(step.local){localStep(s,step);continue}
++     const snap=context(s,step)
++     if(step.phase==='final'){
++       const text=wire(cli,snap.sections)
++       assert.equal(text.includes('导出纸质版'),mode!=='C')
++       assert.equal(text.includes('第一版已决定'),mode==='A')
++       assert.equal(text.includes('最新阶段文档'),mode!=='A')
++       assert.equal(text.includes('营销页浅色'),mode==='A')
++       assert.equal(snap.document_version,mode==='A'?null:3)
++       assert.deepEqual(wire({provider:'api'},snap.sections),snap.sections.map(x=>({role:x.role,content:x.content})))
++     }
++     remember(s,step,{id:'test-only',response:step.phase==='merge'?'最新阶段文档 '+s.p.versions.length:'记录'})
++   }
++ }
++})
++test('代码验收 · 正确边界、折后门槛、跨模块结算、售后退款、废弃方案',()=>{
++ for(const id of ['checkout','returns']){
++   const hard=id==='returns',limit=hard?8500:8000
++   const edits={shipping:'gross - discount >= '+limit+' ? 0 : '+(hard?450:500),
++     remaining:'gross - discount >= '+limit+' ? 0 : '+limit+' - (gross - discount)',
++     sales:hard?'gross - discount - returned':'gross - discount'}
++   if(hard)edits.refund='returned'
++   const out=grade(id,JSON.stringify(edits))
++   assert.equal(out.score,1)
++   assert.equal(out.passed,hard?45:36)
++   for(const src of Object.values(out.artifacts.after))new Script(src.replace('export ',''))
++   assert.ok(grade(id,'{}').score<1)
++   assert.ok(grade(id,JSON.stringify({...edits,shipping:'gross >= 12000 ? 0 : 700'})).score<1)
++ }
++})
++test('表达式解析器 · 拒绝可执行内容、非法变量和越界补丁',()=>{
++ for(const x of ['1;process.exit()','while(true){}','1.1','eval(0)','x','globalThis','1 / 0','12++','fee--','1 +','1 2','()','((1)'])assert.throws(()=>expression(x))
++ assert.throws(()=>grade('returns','{"unknown":"0"}'))
++ assert.equal(expression('gross - discount > 50 ? (fee + 20) : 0')({gross:70,discount:15,fee:30}),50)
++})
++test('咖啡店 · 相同原文、精确校验，三组没有伪造的模型调用',()=>{
++ const patch=JSON.stringify({changes:[{op:'update',before:'100 杯',after:'50 杯'},{op:'update',before:'60,000 元',after:'30,000 元'}]})
++ for(const m of ['A','B','C']){
++   const s=createArm('coffee',m)
++   assert.equal(s.p.requests.length,0)
++   assert.equal(context(s,schedule('coffee',m)[0]).document_version,1)
++   s.answer=patch
++   localStep(s,{phase:'quality'})
++   assert.equal(s.quality.score,1);assert.equal(s.p.versions.length,2)
++ }
++})
++test('实验台只读快照 · 无正式记录，计划切换和查看步骤',()=>{
++ const script=['totals','dashboard'].map(f=>readFileSync(new URL('../lab/'+f+'.js',import.meta.url),'utf8').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
++ const s={catalog,config:cli,probe:null,allowed:false,busy:null,runs:[],run:null}
++ const nodes={},events={}
++ const document={querySelector:k=>nodes[k]??={removeAttribute(){},showModal(){}},addEventListener:(key,fn)=>events[key]=fn}
++ runInNewContext(script,{window:{TREE_RECORD:s},document})
++ assert.match(nodes['#results'].innerHTML,/线性会话/)
++ assert.match(nodes['#launch'].innerHTML,/disabled/)
++ const click=(a,id)=>events.click({target:{closest:()=>({dataset:{a,id}})}})
++ click('choose','returns');click('arm','C')
++ assert.match(nodes['#pipeline'].innerHTML,/合并与文档维护/)
++ click('step','0')
++ assert.match(nodes['#body'].innerHTML,/尚未执行/)
++})
++
++test('实际代码维护 · 四个文件的隔离补丁与 20 项行为、界面验收',()=>{
++  const both='input != null && cached != null && cached >= 0 && cached <= input'
++  const guards={hit:both+' && input > 0',uncached:both}
++  const patch={'src/metrics.js':guards,'lab/totals.js':guards,'web/app.js':'有效缓存命中率','lab/dashboard.js':'有效缓存命中率'}
++  const result=grade('repository',JSON.stringify(patch))
++  assert.equal(result.total,20)
++  assert.equal(result.score,1)
++  patch['lab/dashboard.js']='缓存节省率'
++  assert.equal(grade('repository',JSON.stringify(patch)).passed,19)
++  guards.hit='process.exit()'
++  assert.throws(()=>grade('repository',JSON.stringify(patch)),/谓词/)
++})
++test('隔离协议测试 · 门槛与完整批次，临时目录销毁，不在正式库写入',async t=>{
++  const {mkdtempSync,cpSync,rmSync}=await import('node:fs')
++  const {tmpdir}=await import('node:os')
++  const {join}=await import('node:path')
++  const {pathToFileURL}=await import('node:url')
++  const base=mkdtempSync(join(tmpdir(),'tree-fixture-'))
++  t.after(()=>rmSync(base,{recursive:true,force:true}))
++  for(const sub of ['lab','src','web'])cpSync(new URL('../'+sub,import.meta.url),join(base,sub),{recursive:true})
++  const model=await import(pathToFileURL(join(base,'lab','model.js')))
++  const {labService}=await import(pathToFileURL(join(base,'lab','experiment.js')))
++  const mask=process.umask()
++  const config={...model.configure(),provider:'api',base:'http://127.0.0.1:1/v1',model:'test-only'}
++  process.umask(mask)
++  const service=labService(config),get=()=>service({type:'lab.state'})
++  assert.throws(()=>service({type:'lab.start',task:'returns'}),/验证/)
++  let count=0
++  t.mock.method(globalThis,'fetch',async(url,opt)=>{
++    const input=JSON.parse(opt.body).messages.at(-1).content
++    let content='专用单元测试数据'
++    if(count++===0)content=JSON.stringify(get().probe.expected)
++    else if(input.includes('提交')&&input.includes('模块')&&input.includes('JSON'))content='{}'
++    const body={choices:[{delta:{content},finish_reason:'stop'}],usage:{prompt_tokens:100,completion_tokens:20,prompt_tokens_details:{cached_tokens:30}}}
++    return new Response('data: '+JSON.stringify(body)+'\n\ndata: [DONE]\n\n')
++  })
++  const wait=async()=>{for(let i=0;i<100&&get().busy;i++)await new Promise(resolve=>setTimeout(resolve,5));assert.equal(get().busy,null)}
++  service({type:'lab.verify'});await wait()
++  assert.ok(get().allowed)
++  service({type:'lab.start',task:'returns'})
++  assert.throws(()=>service({type:'lab.start',task:'coffee'}),/已有/)
++  await wait()
++  const r=get().run
++  assert.equal(r.status,'completed')
++  assert.equal(count,24)
++  for(const [name,a] of Object.entries(r.arms)){
++    const numbers=totals(a.steps)
++    assert.equal(numbers.attempts,name==='A'?5:9)
++    assert.equal(numbers.hit,0.3)
++    assert.equal(numbers.maintenance,name==='A'?0:480)
++    assert.equal(numbers.io,numbers.attempts*120)
++    assert.equal(a.quality.total,45)
++  }
++})
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/server.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/server.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/server.js
+@@ -0,0 +1,63 @@
++import {configure} from './lab/model.js'
++import {labService} from './lab/experiment.js'
++import {createServer} from 'node:http'
++import {readFileSync,mkdirSync} from 'node:fs'
++import {fileURLToPath} from 'node:url'
++import {Store} from './src/store.js'
++import {service} from './src/service.js'
++import {openAI} from './src/openai.js'
++const root=fileURLToPath(new URL('.',import.meta.url))
++const files={'/lab':'lab/dashboard.html','/lab.css':'lab/dashboard.css','/lab.js':'lab/dashboard.js','/totals.js':'lab/totals.js','/':'web/index.html','/app.js':'web/app.js','/style.css':'web/style.css','/view.js':'web/view.js','/metrics.js':'src/metrics.js'}
++const types={html:'text/html',js:'text/javascript',css:'text/css'}
++export function handler(api,port){
++  const hosts=['127.0.0.1:'+port,'localhost:'+port]
++  return async(req,res)=>{
++    res.setHeader('Cache-Control','no-store')
++    res.setHeader('X-Content-Type-Options','nosniff')
++    res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'")
++    const host=req.headers.host
++    const reply=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj))}
++    if(!hosts.includes(host)||(req.headers.origin&&req.headers.origin!=='http://'+host))return reply(403,{error:'仅限本机同源请求'})
++    if(req.method==='GET'&&Object.hasOwn(files,req.url)){
++      const f=files[req.url]
++      res.writeHead(200,{'Content-Type':types[f.split('.').pop()]+'; charset=utf-8'})
++      return res.end(readFileSync(root+f))
++    }
++    if(req.method!=='POST'||req.url!=='/api'||req.headers['content-type']!=='application/json'||req.headers['x-tree']!=='1')return reply(404,{error:'接口不存在'})
++    try{
++      const chunks=[]
++      let length=0
++      for await(const chunk of req){
++        if((length+=chunk.length)>8*1024*1024)throw Error('请求过大')
++        chunks.push(chunk)
++      }
++      const a=JSON.parse(Buffer.concat(chunks).toString())
++      const abort=new AbortController()
++      res.on('close',()=>{if(!res.writableEnded)abort.abort()})
++      const result=await api(a,event=>{
++        if(!res.headersSent)res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'})
++        res.write(JSON.stringify(event)+'\n')
++      },abort.signal)
++      if(res.headersSent)res.end()
++      else reply(200,result)
++    }catch(e){
++      if(res.headersSent)res.end(JSON.stringify({type:'error',error:e.message})+'\n')
++      else reply(400,{error:e.message})
++    }
++  }
++}
++if(import.meta.main){
++  process.umask(0o077)
++  const labConfig=configure()
++  const env=process.env,port=Number(env.TREE_PORT||4173)
++  const base=env.TREE_BASE_URL||'https://api.openai.com/v1'
++  const real=openAI({base,key:env.TREE_API_KEY})
++  mkdirSync(root+'data',{recursive:true})
++  const store=new Store(root+'data/tree.sqlite')
++  const lab=labService(labConfig)
++  const workspace=service(store,{real,model:env.TREE_MODEL,base,hasKey:!!env.TREE_API_KEY})
++  const api=(a,...args)=>String(a.type).startsWith("lab.")?lab(a):workspace(a,...args)
++  const server=createServer(handler(api,port))
++  server.on('error',e=>{console.error('启动失败',e.message);store.close();process.exitCode=1})
++  server.listen(port,'127.0.0.1',()=>console.log('Tree Workspace  http://127.0.0.1:'+port+'\n实验台  http://127.0.0.1:'+port+'/lab'))
++}
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.css b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.css
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.css
+@@ -0,0 +1,6 @@
++*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#1b302c;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
++header{background:#fff;border-bottom:1px solid #dfe6e2}.head,main{width:min(1140px,94%);margin:auto}.head,.title,.heading,.row,.top,.setup,#choices,#launch,.command{display:flex;gap:12px;align-items:center}.head{height:61px;font-weight:600}.sep{color:#bec8c4}.right{margin-left:auto;font-weight:400;color:#526b63}a{display:flex;gap:10px;align-items:center;text-decoration:none;color:#132f26;font-weight:700;font-size:16px}
++h1,h2,p,h3{margin:0}h1{font-size:27px;letter-spacing:-.6px}h2{font-size:17px}h3{font-size:15px}p,.foot,small,.sub{color:#64756f;font-size:13px}p{margin-top:4px}.title,.heading,.top,.setup,.row{justify-content:space-between}.title{margin:27px 0 19px}.heading{margin:25px 0 13px}section,.arm,.table{border:1px solid #dde6e1;background:white;border-radius:15px;overflow:hidden}section{margin:15px 0;padding:20px 22px}button,select{font:inherit;font-size:13px;color:#304b42;border-radius:9px;border:1px solid #d8e2dc;background:white;cursor:pointer;padding:8px 13px;font-weight:500}button:hover{background:#ecf5f0}button.main{background:#14664e;color:white;border-color:#14664e}button.main:hover{background:#0c503d}button:disabled{opacity:.46;cursor:not-allowed}button.danger{background:#993f25;color:white}button.active{color:#19644d;border-color:#99c5b2;background:#e7f4ed}button:focus-visible{outline:2px solid #278264}.chip{border-radius:6px;display:inline-block;background:#edf2ef;font-size:12px;color:#51675d;padding:3px 9px}.chip.good{color:#176d51;background:#e2f5ea}.chip.bad{color:#964521;background:#fff0dc}.chip.running{color:#2d62a1;background:#e5efff}#gate{border-left:4px solid #c58432}#gate.ready{border-left-color:#16865e}#gate h3{font-size:16px}.setup{align-items:flex-start;flex-wrap:wrap;gap:16px}.setup #choices{flex-wrap:wrap;flex:1;gap:8px}.setup #choices p{flex-basis:100%}#launch{align-items:end;flex-direction:column;gap:6px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.arm{padding:19px;text-align:left;font:inherit;cursor:pointer;color:inherit}.arm.chosen{border-color:var(--tone);box-shadow:0 0 0 1px var(--tone)}.arm:hover{background:#fcfefd}.letter{display:inline-grid;place-items:center;border-radius:7px;width:26px;height:26px;background:var(--tone);color:white;margin-right:9px}.number{font-size:29px;font-weight:660;line-height:1.5}.bar{height:6px;background:#eff2f0;border-radius:5px;overflow:hidden;margin:10px 0 4px;display:flex}.bar i{height:100%;display:inline-block;background:var(--tone)}.arm .sub{font-size:12px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;border-top:1px solid #edf1ee;margin-top:15px;padding-top:13px}.metrics b{display:block;font-size:16px;color:#263c33}.metrics span{font-size:12px;color:#64756f}
++.foot{margin:12px 0 32px}.table{overflow:auto;margin-top:13px;border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}th,td{padding:10px 13px;border-bottom:1px solid #e9eee9}th{background:#f5f8f6;font-weight:500;color:#5f7068}tr:last-child td{border-bottom:none}.plain{padding:0;border:0;background:none;color:#156049;text-align:left}.stage{color:#426258}.muted{color:#70827b}.top{border-bottom:1px solid #dbe7e1;padding:15px 21px;position:sticky;top:0;background:#fff;z-index:1}dialog{width:min(850px,94%);padding:0;max-height:86vh;border-radius:18px;border:0;color:inherit;box-shadow:0 16px 70px #0f291b32}dialog::backdrop{background:#0d2c2355}#body{padding:20px 23px;overflow-wrap:anywhere}#body h3{margin:15px 0 6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace;background:#f6f8f7;padding:13px;border-radius:9px}details{border-top:1px solid #e7ece9;padding:11px 0}details:first-of-type{margin-top:13px}summary{cursor:pointer;font-weight:500}#alert:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#283f36;color:white;border-radius:8px;padding:10px 18px}.compare{display:grid;grid-template-columns:50px 1fr 95px;align-items:center;gap:10px}.compare .bar{height:11px}.compare .bar i:nth-child(2){background:#bd883f}.compare .bar i:nth-child(3){background:#cad5d0}#pipeline{overflow:auto}.tot{border-top:1px solid #e3ebe6;margin-top:17px;padding-top:15px}.command{flex-wrap:wrap}select{max-width:65%}.hint{padding:10px 0 0}
++@media(max-width:820px){.cards{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.title,.row,.heading{align-items:flex-start;flex-wrap:wrap}.right{font-size:11px}.arm{padding:13px}.setup,#gate,#pipeline{padding:14px}.head{gap:6px}h1{font-size:23px}#launch{align-items:start}.stage{white-space:normal;min-width:120px}}
++
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.html b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.html
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.html
+@@ -0,0 +1,22 @@
++<!doctype html>
++<html lang="zh-CN">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>实验台 · Tree Workspace</title>
++<link rel="stylesheet" href="/lab.css">
++</head>
++<body>
++<header><div class="head"><a id="home" href="/"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" fill="#155d4d" rx="9"/><g stroke="white" stroke-width="1.6"><circle cx="10" cy="9" r="2.1"/><circle cx="20" cy="10" r="2.1"/><circle cx="10" cy="21" r="2.1"/><path d="M10 11v8m0-1c0-4 10 0 10-6"/></g></svg>Tree Workspace</a><span class="sep">/</span> 实验台 <div class="right" id="status"></div></div></header>
++<main>
++<div class="title"><div><h1>工作流对照实验</h1><p>用同一份任务、原始文件和验收用例，对比三种上下文策略。</p></div><button id="download" data-a="download">导出本次记录 ↓</button></div>
++<section id="gate"></section>
++<section class="setup"><div id="choices"></div><div id="launch"></div></section>
++<div class="heading"><h2>三组累计用量</h2><select id="runs" aria-label="实验批次"></select></div>
++<div id="results"></div>
++<section id="pipeline"></section>
++<div class="foot">统计口径 · 输入与输出相加，缓存读取和推理不重复累加。命中率按总缓存读取量除以总输入量计算。缺失数据保留为 —。验证请求单独列账。</div>
++</main>
++<dialog id="detail"><div class="top"><h2 id="detailTitle"></h2><button data-a="close" aria-label="关闭">关闭 ×</button></div><div id="body"></div></dialog><div id="alert" role="status"></div>
++<script type="module" src="/lab.js"></script>
++</body></html>
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/totals.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/totals.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/totals.js
+@@ -0,0 +1,21 @@
++// Only model attempts enter token and pricing calculations, including failures.
++// Missing counts propagate. Cached input and reasoning are already included.
++export function totals(steps){
++  const rows=steps.filter(r=>r.kind==='model')
++  const sum=(items,key)=>items.length&&items.every(r=>Number.isFinite(r[key]))?items.reduce((n,r)=>n+r[key],0):null
++  const input=sum(rows,'input_tokens'),output=sum(rows,'output_tokens'),cached=sum(rows,'cached_read_tokens')
++  const io=items=>{
++    const a=sum(items,'input_tokens'),b=sum(items,'output_tokens')
++    return a==null||b==null?null:a+b
++  }
++  const phases={}
++  for(const phase of new Set(rows.map(x=>x.phase)))phases[phase]=io(rows.filter(x=>x.phase===phase))
++  const maintenance=rows.filter(r=>['summary','merge','branch','commit'].includes(r.phase))
++  return {attempts:rows.length,reported:rows.filter(r=>r.raw_usage!=null).length,
++    input,output,cached,uncached:input!=null&&cached!=null?input-cached:null,hit:input>0&&cached!=null?cached/input:null,
++    io:io(rows),reasoning:sum(rows,'reasoning_tokens'),write:sum(rows,'cached_write_tokens'),
++    cost:sum(rows,'estimated_cost'),maintenance:maintenance.length?io(maintenance):rows.length?0:null,
++    localSteps:steps.length-rows.length,localMs:steps.length?steps.filter(r=>r.kind==='local').reduce((n,r)=>n+(r.latency_ms||0),0):null,
++    modelMs:sum(rows,'latency_ms'),phases}
++}
++
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/snapshot.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/snapshot.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/snapshot.js
+@@ -0,0 +1,20 @@
++// Makes an interactive, read-only export of local lab records. No service and no new requests.
++import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
++import {fileURLToPath} from 'node:url'
++import {configure,load,dir,passed} from './model.js'
++import {catalog} from './experiment.js'
++const config=configure()
++const records=readdirSync(dir).filter(f=>/^(probe|run)-[a-f0-9-]{36}\.json$/.test(f))
++ .map(f=>load(f.slice(0,-5))).sort((a,b)=>b.started.localeCompare(a.started))
++const probes=records.filter(x=>x.type==='probe'),probe=probes[0]??null
++const run=records.find(x=>x.type==='run')??null
++const state={catalog,config,probes,probe,allowed:passed(probe,config),busy:null,runs:run?[{id:run.id,task:run.task,status:run.status,started:run.started}]:[],run}
++const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
++const script='window.TREE_RECORD='+JSON.stringify(state).replaceAll('<','\\u003c')+';\n'+['totals.js','dashboard.js'].map(f=>read(f).replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
++new Function(script)
++const html=read('dashboard.html').replace('<link rel="stylesheet" href="/lab.css">',()=>'<style>'+read('dashboard.css')+'</style>')
++  .replace('<script type="module" src="/lab.js"></script>',()=>'<script>'+script+'</script>')
++const name=fileURLToPath(new URL('../TreeLab-Review.html',import.meta.url))
++writeFileSync(name,html)
++console.log(name)
++
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/experiment.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/experiment.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/experiment.js
+@@ -0,0 +1,135 @@
++import {randomUUID} from 'node:crypto'
++import {readdirSync} from 'node:fs'
++import {assemble,check} from '../src/context.js'
++import {createProject,current,change,example} from '../src/workspace.js'
++import {load,save,dir,iso,modelRow,invoke,newProbe,verify,passed} from './model.js'
++import {scenarios,schedule,grade,brief} from './tasks.js'
++
++export const modes=['A','B','C']
++export const catalog=Object.fromEntries(Object.entries(scenarios).map(([id,meta])=>[id,{...meta,plans:Object.fromEntries(modes.map(m=>[m,schedule(id,m)]))}]))
++export function createArm(task,mode){
++  const p=task==='coffee'?example():task==='repository'?createProject('缓存统计修复','指标输入均为整数或 null，不更改字段名称和输入来源。','当前实现有待检查。'):createProject('订单改造',brief,'尚无已确认的变更。')
++  change(p,{type:'mode',mode})
++  return {mode,p,main:current(p).id,task,history:[],pending:'',answer:'',quality:null}
++}
++export function context(state,step){
++  const {p,task}=state
++  return assemble({project:p,branch:current(p),input:step.prompt,kind:task==='coffee'?'merge':'chat',budget:32000})
++}
++export function remember(state,step,r){
++  const {p}=state,b=current(p)
++  for(const [role,content] of [['user',step.prompt],['assistant',r.response]]){
++    p.messages.push({id:randomUUID(),request:r.id,branch:b.id,kind:'chat',role,content,status:'success'})
++  }
++  if(step.phase==='merge')state.pending=r.response.trim()
++  if(step.phase==='final')state.answer=r.response
++}
++export function localStep(state,step){
++  const {p,mode,task}=state
++  switch(step.phase){
++    case 'commit':{
++      check(state.pending,'维护内容缺失')
++      change(p,{type:'edit',base:p.versions.length,content:state.pending})
++      return {version:p.versions.length,content:state.pending}
++    }
++    case 'branch':case 'session':{
++      const main=step.branch==='主线'
++      const name=main?'阶段 '+p.versions.length:step.branch
++      change(p,{type:'create',name,parent:mode==='C'?state.main:null,goal:mode==='C'?name:''})
++      if(main)state.main=current(p).id
++      return {node:current(p).name,parent:current(p).parent,inherit:[]}
++    }
++    case 'select':change(p,{type:'select',id:state.main});return {node:current(p).name}
++    case 'quality':{
++      try{state.quality=grade(task,state.answer)}
++      catch(e){state.quality={passed:0,total:{coffee:3,checkout:36,returns:45,repository:20}[task],score:0,error:e.message,tests:[]}}
++      if(task==='coffee'&&state.quality.score===1)change(p,{type:'edit',base:p.versions.length,content:state.quality.artifacts.after})
++      return {passed:state.quality.passed,total:state.quality.total,error:state.quality.error}
++    }
++    default:throw Error('未知本地操作')
++  }
++}
++function newRun(config,probe,task){
++  check(passed(probe,config),'请先验证真实模型和用量')
++  check(Object.hasOwn(scenarios,task),'无效场景')
++  const arms=Object.fromEntries(modes.map(m=>[m,{mode:m,status:'pending',steps:[],plan:schedule(task,m),quality:null}]))
++  return {id:'run-'+randomUUID(),type:'run',task,config,probeId:probe.id,started:iso(),status:'running',arms,order:scenarios[task].order}
++}
++async function execute(run,signal){
++  const {config,task}=run
++  let active
++  try{
++    for(const m of run.order){
++      active=run.arms[m]
++      const s=createArm(task,m)
++      active.started=iso();active.status='running'
++      for(const [i,step] of active.plan.entries()){
++        signal.throwIfAborted()
++        const start=Date.now()
++        const snapshot=step.local?null:context(s,step)
++        const row=step.local?{id:randomUUID(),kind:'local',label:step.label,timestamp:iso(),status:'running'}:modelRow(config,snapshot.sections,step.label)
++        if(snapshot)row.context_snapshot=snapshot
++        Object.assign(row,{phase:step.phase,number:i+1,branch:current(s.p).name,branch_id:current(s.p).id,version:s.p.versions.length})
++        active.steps.push(row)
++        save(run)
++        if(step.local){
++          try{row.detail=localStep(s,step);row.status='completed'}
++          catch(e){row.status='failed';row.error=e.message;throw e}
++          finally{row.latency_ms=Date.now()-start}
++        }else{
++          await invoke(config,row,signal,()=>save(run))
++          remember(s,step,row)
++        }
++        active.quality=s.quality
++        save(run)
++      }
++      active.status='completed';active.finished=iso()
++      save(run)
++    }
++    run.status='completed'
++  }catch(e){
++    run.status=signal.aborted?'stopped':'failed';run.error=e.message
++    if(active){active.status=run.status;active.finished=iso()}
++  }finally{run.finished=iso();save(run)}
++}
++export function labService(config){
++  let busy=null
++  const records=()=>readdirSync(dir).filter(f=>/^(probe|run)-[a-f0-9-]{36}\.json$/.test(f)).map(f=>load(f.slice(0,-5))).sort((a,b)=>b.started.localeCompare(a.started))
++  // A single local server owns runs. A terminated process cannot silently resume a paid call.
++  for(const run of records()){
++    if(run.type==='run'&&run.status==='running'){
++      run.status='interrupted'
++      for(const a of Object.values(run.arms)){
++        if(a.status==='running')a.status='interrupted'
++        for(const r of a.steps)if(r.status==='running')r.status='interrupted'
++      }
++      save(run)
++    }
++  }
++  function state(id){
++    const data=records(),probe=data.find(x=>x.type==='probe')
++    const runs=data.filter(x=>x.type==='run')
++    return {config,catalog,probe,allowed:passed(probe,config),busy:busy?.id??null,
++      probes:data.filter(x=>x.type==='probe'),runs:runs.map(({id,task,status,started})=>({id,task,status,started})),
++      run:runs.find(x=>x.id===id)??runs[0]??null}
++  }
++  return a=>{
++    if(a.type==='lab.state')return state(a.id)
++    if(a.type==='lab.stop'){
++      check(busy&&busy.id===a.id,'当前没有匹配的任务')
++      busy.controller.abort();return {}
++    }
++    check(!busy,'已有执行中的任务')
++    const probe=records().find(x=>x.type==='probe')
++    const isProbe=a.type==='lab.verify'
++    check(isProbe||a.type==='lab.start','不支持的实验命令')
++    const item=isProbe?newProbe(config):newRun(config,probe,a.task)
++    const controller=new AbortController()
++    save(item)
++    busy={id:item.id,controller}
++    const promise=isProbe?verify(item,controller.signal):execute(item,controller.signal)
++    promise.catch(e=>console.error('实验写入失败',e.message)).finally(()=>busy=null)
++    return {id:item.id}
++  }
++}
++
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/dashboard.js
+@@ -0,0 +1,128 @@
++import {totals} from './totals.js'
++const frozen=window.TREE_RECORD
++const $=q=>document.querySelector(q)
++const labels={A:'线性会话',B:'活文档',C:'树状协作'}
++const tones={A:'#3b699e',B:'#7560a7',C:'#197259'}
++const names={pending:'未开始',running:'执行中',completed:'已完成',stopped:'已停止',interrupted:'意外中断',failed:'失败',verified:'验证通过',blocked:'验证受阻'}
++const types={system:'系统提示',operation:'修改协议',constraints:'项目约束',document:'共享文档',branch:'分支信息',history:'历史消息',input:'本次输入',inherited:'继承消息',reference:'引用'}
++const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
++const fmt=x=>x==null?'—':x.toLocaleString('en-US')
++const percent=x=>x==null?'—':(100*x).toFixed(1)+'%'
++const seconds=x=>x==null?'—':(x/1000).toFixed(2)+' s'
++const when=x=>new Date(x).toLocaleString('zh-CN',{hour12:false})
++const pre=x=>'<pre>'+esc(typeof x==='string'?x:JSON.stringify(x,null,2))+'</pre>'
++const badge=x=>`<span class="chip ${x==='completed'||x==='verified'?'good':['failed','blocked','interrupted'].includes(x)?'bad':x==='running'?'running':''}">${names[x]||'待验证'}</span>`
++const btn=(a,name,cls='',id='',off=false)=>`<button class="${cls}" data-a="${a}" data-id="${esc(id)}" ${off?'disabled':''}>${esc(name)}</button>`
++let state,task='coffee',mode='A',selected='',planning=false,loading=false,toast
++async function api(command,data={}){
++  const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Tree':'1'},body:JSON.stringify({type:'lab.'+command,...data})})
++  const value=await response.json()
++  if(!response.ok)throw Error(value.error)
++  return value
++}
++function warn(s){clearTimeout(toast);$('#alert').textContent=s;toast=setTimeout(()=>$('#alert').textContent='',5000)}
++function overview(s){
++  const probe=s.probe
++  if(frozen){$('#home').removeAttribute('href');$('#home').title='只读快照'}
++  $('#status').textContent=(frozen?'只读快照 · ':'')+(s.config.provider==='codex'?'Codex CLI':'兼容 API')+' · '+(s.config.model||'本机默认模型')
++  $('#gate').className=s.allowed?'ready':''
++  const status=probe?.status==='verified'&&!s.allowed?'expired':probe?.status
++  const message=probe?.error||(s.allowed?'校验码和营业额正确，已收到实际输入和输出用量。':status==='expired'?'配置改变或验证过期，请重新验证。':status==='running'?'等待供应商返回答案和用量。':'先发送一道随机算术题，核对答案和真实用量。')
++  $('#gate').innerHTML=`<div class="row"><div><h3>模型连接　${badge(status)}</h3><p>${esc(message)}${probe?' · '+when(probe.started):''}</p></div><div class="command">${probe?btn('probe','验证详情'):''}${frozen?'':btn('verify',s.allowed?'重新验证':'验证真实模型','main','',!!s.busy)}</div></div>
++    <p class="hint">${frozen?'这是实验记录快照。进入本机实验台可运行验证和正式任务。':'验证只提交一次请求，使用所选模型的额度。通过后 24 小时内可启动同配置实验。'}本页不接收模拟记录。</p>`
++  const meta=s.catalog[task]
++  $('#choices').innerHTML=Object.entries(s.catalog).map(([id,m])=>btn('choose',m.title,id===task?'active':'',id,!!s.busy)).join('')+`<p>${esc(meta.description)}</p>`
++  const count=Object.values(meta.plans).flat().filter(x=>!x.local).length
++  $('#launch').innerHTML=(s.busy?btn('stop','停止当前任务','danger',s.busy):btn('start','运行 A / B / C','main','',!s.allowed||!!frozen))+`<small>预计 ${count} 次模型请求 · ${meta.order.join(' → ')}</small>`
++  const current=planning?null:s.run
++  const opts=`<option value="">新实验计划</option>`+s.runs.map(x=>`<option value="${x.id}" ${current?.id===x.id?'selected':''}>${when(x.started)} · ${esc(s.catalog[x.task].title)} · ${names[x.status]}</option>`).join('')
++  if($('#runs').innerHTML!==opts&&document.activeElement!==$('#runs'))$('#runs').innerHTML=opts
++  if(current)$('#runs').value=current.id
++  const arms=current?.arms||Object.fromEntries(Object.keys(labels).map(k=>[k,{steps:[],status:'pending',plan:meta.plans[k]}]))
++  const all=Object.keys(labels).map(k=>[k,arms[k],totals(arms[k].steps)])
++  const largest=Math.max(1,...all.map(x=>x[2].io||0))
++  const cards=all.map(([k,a,t])=>{
++    const done=a.steps.filter(r=>r.status==='completed').length
++    const metrics=[['输入 / 输出',fmt(t.input)+' / '+fmt(t.output)],['缓存命中率',percent(t.hit)],['未缓存输入',fmt(t.uncached)],['文档维护 I/O',fmt(t.maintenance)],['质量 · 验收通过',a.quality?a.quality.passed+' / '+a.quality.total:'—'],['模型耗时',seconds(t.modelMs)]]
++    return `<button data-a="arm" data-id="${k}" class="arm ${k===mode?'chosen':''}" style="--tone:${tones[k]}"><div class="row"><strong><span class="letter">${k}</span>${labels[k]}</strong>${badge(a.status)}</div>
++    <div class="bar"><i style="width:${done/a.plan.length*100}%"></i></div><div class="row sub"><span>${done} / ${a.plan.length} 步</span><span>${t.reported} / ${t.attempts} 次返回用量</span></div>
++    <div class="number">${fmt(t.io)}</div><span class="sub">累计输入 + 输出 Token</span>
++    <div class="metrics">${metrics.map(([n,v])=>`<span>${n}<b>${v}</b></span>`).join('')}</div></button>`
++  }).join('')
++  const bars=all.map(([k,a,t])=>{
++    const final=t.phases.final??0,maintenance=t.maintenance??0
++    return `<div class="compare" style="--tone:${tones[k]}"><strong>${k}</strong><div class="bar">${t.io==null?'':[t.io-final-maintenance,maintenance,final].map(n=>`<i style="width:${100*n/largest}%"></i>`).join('')}</div><b>${fmt(t.io)}</b></div>`
++  }).join('')
++  const total=totals(all.flatMap(([,a])=>a.steps))
++  $('#results').innerHTML=`<div class="cards">${cards}</div>${current?`<section><div class="row"><h3>本批次 · ${fmt(total.io)} Token</h3><small>彩色 · 讨论与研究　金色 · 总结和合并　灰色 · 最终交付</small></div>
++    ${bars}<p>${esc(current.config.provider)} · ${esc(current.config.model||'默认模型')} · ${current.order.join(' → ')} · ${current.status==='completed'?'全部结束':'未完成，勿据此排名'}　${esc(current.error)}</p></section>`:''}`
++  const a=arms[mode],t=totals(a.steps)
++  let runningSum=0
++  const timeline=a.plan.map((job,i)=>{
++    const r=a.steps[i],v=totals(r?[r]:[])
++    if(r?.kind==='model')runningSum=runningSum==null||v.io==null?null:runningSum+v.io
++    return `<tr><td>${String(i+1).padStart(2,'0')}</td><td class="stage">${btn('step',job.label+' ↗','plain',String(i))}</td><td>${job.local?'本地':'模型'}</td><td>${badge(r?.status||'pending')}</td><td>${fmt(v.input)}</td><td>${fmt(v.output)}</td><td>${fmt(v.cached)}</td><td>${r?fmt(runningSum):'—'}</td><td>${seconds(r?.latency_ms)}</td></tr>`
++  }).join('')
++  const span=a.started?seconds(Date.parse(a.finished||new Date().toISOString())-Date.parse(a.started)):'—'
++  $('#pipeline').innerHTML=`<div class="row"><h2>${mode} · ${labels[mode]}的执行步骤</h2>${a.quality?btn('grade','查看质量与代码差异'):''}</div>
++    <p>选择上方组别，点击步骤查看${current?'上下文快照与原始用量':'计划指令'}。${current?'任务跨度 '+span+' · 本地操作 '+t.localSteps+' 次 · 推理 '+fmt(t.reasoning)+' · 缓存写入 '+fmt(t.write)+' · 费用估算 '+(t.cost==null?'—':'$'+t.cost.toFixed(6)):''}</p>
++    <div class="table"><table><thead><tr><th>序号</th><th>步骤</th><th>类型</th><th>状态</th><th>输入</th><th>输出</th><th>缓存读</th><th>累计 I/O</th><th>耗时</th></tr></thead><tbody>${timeline}</tbody></table></div>`
++  $('#download').disabled=!probe&&!current
++}
++function show(title,body){
++  $('#detailTitle').textContent=title
++  $('#body').innerHTML=body
++  $('#detail').showModal();$('#detail').scrollTop=0
++}
++function inspect(r){
++  if(r.kind==='local')return '<p>本地操作，未调用模型。</p>'+pre(r.detail??r.error)
++  return `<p>${esc(r.provider)} · ${esc(r.model||'默认模型')} · ${when(r.timestamp)} · ${esc(r.branch)} ${r.context_snapshot.document_version?' · 文档 v'+r.context_snapshot.document_version:''}</p>
++  <p>${r.provider==='codex'?'记录交给 CLI 的输入。内部系统指令、工具定义及底层请求不可见。':'下方为提交给兼容接口的消息，不包含服务商内部处理。'}这份记录不能证明模型关注了每个片段。</p>
++  <h3>输入组成 · 展开查看</h3>${r.context_snapshot.sections.map(x=>`<details><summary>${types[x.type]} · ${x.role} ${x.estimate?' · 本地估算 '+x.estimate+' Token':''}</summary>${x.id?esc(x.id):''}${pre(x.content)}</details>`).join('')}
++  <details><summary>提交内容</summary>${pre(r.payload)}</details><h3>模型返回</h3>${pre(r.response||r.error||'尚无返回')}<h3>原始用量 · ${esc(r.provider_request_id??r.id)}</h3>${pre(r.raw_usage??'未返回')}${r.error?pre(r.error):''}`
++}
++async function refresh(){
++ if(loading)return
++ loading=true
++ try{
++  state=frozen||await api('state',{id:selected})
++  if(!planning&&state.run){task=state.run.task;selected=state.run.id}
++  overview(state)
++ }catch(e){warn(e.message)}finally{loading=false}
++}
++async function act(a,id){
++ const run=planning?null:state.run
++ if(a==='close')return $('#detail').close()
++ if(a==='arm'){mode=id;return overview(state)}
++ if(a==='choose'){planning=true;task=id;mode='A';$('#runs').value='';return overview(state)}
++ if(a==='probe')return show('验证记录 · 独立于三组用量',state.probes.map(p=>`<details ${p.id===state.probe.id?'open':''}><summary>${when(p.started)} · ${names[p.status]}</summary>${esc(p.error)}${inspect(p.row)}</details>`).join(''))
++ if(a==='step'){
++   const arm=run?.arms[mode],r=arm?.steps[id],plan=arm?.plan[id]||state.catalog[task].plans[mode][id]
++   return show(mode+' · '+plan.label,r?inspect(r):'<p>尚未执行 · 以下是计划，不计用量。</p>'+pre(plan.prompt||'本地操作'))
++ }
++ if(a==='grade'){
++   const q=run.arms[mode].quality
++   return show('验收用例 · '+q.passed+' / '+q.total,esc(q.error)+q.tests.map(([title,ok,want,got])=>`<p>${ok?'✓':'✕'} ${esc(title)} ${!ok&&want!=null?'期望 '+esc(want)+'，得到 '+esc(got):''}</p>`).join('')+(q.artifacts?'<h3>原始内容</h3>'+pre(q.artifacts.before)+'<h3>变更后</h3>'+pre(q.artifacts.after):''))
++ }
++ if(a==='download'){
++   const link=document.createElement('a')
++   link.download='TreeLab-'+(run||state.probe).id+'.json'
++   link.href=URL.createObjectURL(new Blob([JSON.stringify({run,probes:state.probes},null,2)],{type:'application/json'}))
++   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
++   return
++ }
++ if(frozen)return
++ if(a==='start'||a==='verify'||a==='stop'){
++   const result=await api(a,{id,task})
++   if(a==='start'){planning=false;selected=result.id;mode=state.catalog[task].order[0]}
++   await refresh()
++ }
++}
++document.addEventListener('click',e=>{
++ const b=e.target.closest('button[data-a]')
++ if(b)act(b.dataset.a,b.dataset.id).catch(e=>warn(e.message))
++})
++$('#runs').onchange=e=>{selected=e.target.value;planning=!selected;refresh()}
++refresh()
++if(!frozen)setInterval(()=>{if(!document.hidden&&!$('#detail').open)refresh()},state?.busy?1100:2000)
++
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/model.js b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/model.js
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/lab/model.js
+@@ -0,0 +1,178 @@
++import {spawn} from 'node:child_process'
++import {existsSync, mkdirSync, mkdtempSync, rmdirSync, writeFileSync, renameSync, readFileSync} from 'node:fs'
++import {tmpdir} from 'node:os'
++import {join} from 'node:path'
++import {fileURLToPath} from 'node:url'
++import {randomUUID,randomInt,createHash} from 'node:crypto'
++import {openAI,endpoint} from '../src/openai.js'
++import {costOf,usageOf} from '../src/metrics.js'
++
++export const root=fileURLToPath(new URL('../',import.meta.url))
++export const dir=join(root,'data','lab')
++export const iso=()=>new Date().toISOString()
++export const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
++const bundled='/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'
++const executable=existsSync(bundled)?bundled:'codex'
++export function configure(){
++  process.umask(0o077)
++  if(existsSync(root+'.env'))process.loadEnvFile(root+'.env')
++  mkdirSync(dir,{recursive:true,mode:0o700})
++  const e=process.env
++  const provider=e.TREE_LAB_PROVIDER||'codex'
++  if(!['codex','api'].includes(provider))throw Error('TREE_LAB_PROVIDER 仅支持 codex 或 api')
++  const price=k=>{
++    if(!e[k]?.trim())return null
++    const x=Number(e[k]); if(!Number.isFinite(x)||x<0)throw Error(k+' 价格无效')
++    return x
++  }
++  const config={provider,model:provider==='api'?(e.TREE_MODEL||'gpt-4.1-mini'):(e.TREE_CODEX_MODEL||null),
++    base:provider==='api'?(e.TREE_BASE_URL||'https://api.openai.com/v1'):null,
++    pricing:provider==='api'?{input:price('TREE_PRICE_IN'),output:price('TREE_PRICE_OUT'),read:price('TREE_PRICE_READ'),write:price('TREE_PRICE_WRITE')}:{},
++    scope:provider==='api'?'请求':'CLI 轮次'}
++  if(config.base)endpoint(config.base)
++  return config
++}
++export function save(obj){
++  const name=join(dir,obj.id+'.json')
++  const tmp=name+'.'+randomUUID()+'.tmp'
++  writeFileSync(tmp,JSON.stringify(obj))
++  renameSync(tmp,name)
++}
++export function load(id){
++  if(!/^(probe|run)-[a-f0-9-]{36}$/.test(id))throw Error('实验编号无效')
++  return JSON.parse(readFileSync(join(dir,id+'.json'),'utf8'))
++}
++export function wire(config,sections){
++  const messages=sections.map(({role,content})=>({role,content}))
++  return config.provider==='api'?messages:messages.map(m=>'【'+m.role+'】\n'+m.content).join('\n\n')
++}
++function cli(args,input,cwd,abort,onEvent){
++  return new Promise((resolve,reject)=>{
++    if(abort.aborted)return reject(Error('已停止'))
++    const env={...process.env}
++    delete env.TREE_API_KEY
++    const proc=spawn(executable,args,{cwd,env,stdio:['pipe','pipe','pipe']})
++    let buf='',diagnostic='',out='',ended=false
++    const stop=()=>{proc.kill('SIGTERM');setTimeout(()=>{if(!ended)proc.kill('SIGKILL')},3000).unref()}
++    abort.addEventListener('abort',stop,{once:true})
++    proc.on('error',()=>reject(Error('无法启动 Codex CLI，请检查本机安装')))
++    proc.stdin.on('error',()=>{})
++    proc.stderr.setEncoding('utf8')
++    proc.stdout.setEncoding('utf8')
++    proc.stderr.on('data',s=>{diagnostic=(diagnostic+s).slice(-3000)})
++    const parse=line=>{
++      if(!onEvent)return
++      try{onEvent(JSON.parse(line))}catch{}
++    }
++    proc.stdout.on('data',part=>{
++      if(!onEvent)out=(out+part).slice(-500)
++      else {
++        const lines=(buf+part).split('\n');buf=lines.pop()
++        for(const line of lines)parse(line)
++      }
++    })
++    proc.on('close',code=>{
++      ended=true;abort.removeEventListener('abort',stop)
++      parse(buf)
++      if(abort.aborted)return reject(Error('已停止或超时'))
++      if(code!==0){
++        const reason=/Operation not permitted/i.test(diagnostic)?'操作系统拒绝初始化（EPERM）':/not logged|authenticat/i.test(diagnostic)?'请检查 ChatGPT 登录':'退出码 '+code+'，请检查登录、额度与网络'
++        return reject(Error('Codex CLI · '+reason))
++      }
++      resolve(onEvent?null:out+' '+diagnostic)
++    })
++    proc.stdin.end(input)
++  })
++}
++const count=v=>Number.isSafeInteger(v)&&v>=0?v:null
++export function parseCodex(row,event){
++  if(event.type==='thread.started')row.provider_request_id=event.thread_id??null
++  if(event.type==='turn.started')row.turns++
++  if(event.type==='turn.completed'){
++    const u=event.usage||{}
++    row.raw_usage=u
++    Object.assign(row,{input_tokens:count(u.input_tokens),output_tokens:count(u.output_tokens),
++      cached_read_tokens:count(u.cached_input_tokens),cached_write_tokens:count(u.cached_write_tokens),
++      total_tokens:count(u.total_tokens),reasoning_tokens:count(u.reasoning_output_tokens)})
++  }
++  if(event.type==='turn.failed')row.failed_turn=true
++  if(event.type==='item.completed'){
++    const x=event.item
++    if(x?.type==='agent_message')row.response=x.text
++    if(['command_execution','mcp_tool_call','web_search','file_change','collab_tool_call'].includes(x?.type))row.tools.push(x.type)
++  }
++}
++export function modelRow(config,sections,label){
++  return {id:randomUUID(),label,kind:'model',status:'running',timestamp:iso(),provider:config.provider,
++    model:config.model,context_snapshot:{sections},payload:wire(config,sections),response:'',provider_request_id:null,
++    ...usageOf(null),raw_usage:null,estimated_cost:null,latency_ms:null,tools:[],turns:0,error:null}
++}
++export async function invoke(config,row,signal,update=()=>{}){
++  const start=Date.now()
++  const abort=AbortSignal.any([signal,AbortSignal.timeout(180000)])
++  try{
++    if(config.provider==='codex'){
++      const cwd=mkdtempSync(join(tmpdir(),'tree-lab-'))
++      try{
++        const login=await cli(['login','status'],'',cwd,abort)
++        if(!/Logged in using ChatGPT/i.test(login))throw Error('请先通过 ChatGPT 登录本机 Codex')
++        const args=['exec','--json','--ephemeral','--skip-git-repo-check','--sandbox','read-only']
++        if(config.model)args.push('--model',config.model)
++        await cli([...args,'-'],row.payload,cwd,abort,e=>{parseCodex(row,e);if(e.type==='turn.completed')update()})
++        if(row.failed_turn||row.turns>1||row.tools.length)throw Error('轮次异常或发生额外工具操作，保留用量并中止')
++      }finally{try{rmdirSync(cwd)}catch{}}
++    }else{
++      const key=process.env.TREE_API_KEY
++      if(!key&&!['127.0.0.1','localhost','[::1]'].includes(new URL(config.base).hostname))throw Error('未配置 API 凭据')
++      const adapter=openAI({base:config.base,key})
++      await adapter(row,{include_usage:true},abort,x=>{row.response+=x},u=>{
++        row.raw_usage=u;Object.assign(row,usageOf(u));update()
++      })
++    }
++    if(!row.response?.trim()||!(row.input_tokens>0&&row.output_tokens>0))throw Error('缺少有效回答或实际输入、输出计数')
++    if(row.cached_read_tokens>row.input_tokens)throw Error('缓存计数超过输入量')
++    row.status='completed'
++  }catch(e){
++    row.status=signal.aborted?'stopped':'failed'
++    row.error=e.message
++    throw e
++  }finally{
++    row.latency_ms=Date.now()-start
++    row.estimated_cost=config.provider==='api'?costOf(row,config.pricing):null
++    update()
++  }
++}
++export function newProbe(config){
++  const a=randomInt(20,120),b=randomInt(11,51),nonce=randomUUID().slice(0,8)
++  const sections=[{type:'system',role:'system',content:'只返回一行 JSON，不用工具，不读写任何文件。'},
++    {type:'input',role:'user',content:'咖啡店每杯 '+a+' 元，日销 '+b+' 杯，营业 30 天。返回 {"code":"'+nonce+'","revenue":月营业额整数}。'}]
++  return {id:'probe-'+randomUUID(),type:'probe',config,started:iso(),status:'running',expected:{code:nonce,revenue:a*b*30},row:modelRow(config,sections,'用量校验')}
++}
++export function passed(probe,config){
++  if(!probe||probe.type!=='probe'||probe.status!=='verified'||digest(config)!==digest(probe.config))return false
++  const r=probe.row
++  if(!r||!['codex','api'].includes(config.provider))return false
++  try{
++    const answer=JSON.parse(r.response)
++    if(!probe.expected||answer.code!==probe.expected.code||answer.revenue!==probe.expected.revenue||r.provider!==config.provider)return false
++  }catch{return false}
++  if(config.provider==='codex'&&r.raw_usage?.input_tokens!==r.input_tokens)return false
++  if(config.provider==='api'&&r.raw_usage?.prompt_tokens!==r.input_tokens)return false
++  return r.status==='completed'&&r.input_tokens>0&&r.output_tokens>0&&!!r.raw_usage&&Date.now()-Date.parse(probe.finished)<24*3600000
++}
++export async function verify(probe,signal){
++  save(probe)
++  try{
++    await invoke(probe.config,probe.row,signal,()=>save(probe))
++    const answer=JSON.parse(probe.row.response)
++    if(answer.code!==probe.expected.code||answer.revenue!==probe.expected.revenue)throw Error('校验码或营业额不正确')
++    probe.status='verified'
++  }catch(e){probe.status='blocked';probe.error=e.message}
++  finally{probe.finished=iso();save(probe)}
++  return probe
++}
++if(import.meta.main){
++ const probe=await verify(newProbe(configure()),new AbortController().signal)
++ console.log(probe.status,probe.error||probe.row.raw_usage,probe.id)
++ if(probe.status!=='verified')process.exitCode=1
++}
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/.gitignore b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/.gitignore
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/.gitignore
+@@ -0,0 +1,8 @@
++data/
++.env
++.env.*
++!.env.example
++.DS_Store
++*.sqlite*
++
++TreeLab-Review.html
+diff --git a/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/package.json b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/package.json
+new file mode 100644
+--- /dev/null
++++ b/files/Early/outputs/TreeWorkspace-v0.2-expanded/TreeWorkspace/package.json
+@@ -0,0 +1,15 @@
++{
++  "name": "tree-workspace",
++  "version": "0.2.0",
++  "private": true,
++  "type": "module",
++  "engines": {"node": ">=24.2"},
++  "scripts": {
++    "snapshot": "node lab/snapshot.js",
++    "verify": "node lab/model.js",
++    "start": "node server.js",
++    "pretest": "node offline.js",
++    "test": "node --test test/*.test.js",
++    "offline": "node offline.js"
++  }
++}
