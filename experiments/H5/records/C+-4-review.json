@@ -1,0 +1,79 @@
+{
+  "arm": "C+",
+  "round": 4,
+  "kind": "review",
+  "operation": "APPROVE_AND_MERGE",
+  "label": "C+-4-review",
+  "context_snapshot": {
+    "sections": [
+      {
+        "type": "extract",
+        "role": "user",
+        "content": "从下面的单条订单规则变更原话中仅摘取参数。只返回一个 JSON 对象，字段 id（原始编号）、scope（免邮门槛填 threshold，未达门槛的运费填 fee）、value（新金额，整数分）、previous（明确替换的旧金额，整数分）。不确定、有歧义、超出范围的字段填 null。不要推测，不作意图分类，不使用工具。\n{\"id\":1,\"branch\":\"门槛评审\",\"text\":\"我正式批准将主线折后免邮门槛调整为 9800 分，立即同步到主线。旧门槛 8500 分从现在起废止。只改门槛，其余已确认规则全部沿用。\"}"
+      }
+    ]
+  },
+  "payload": "【user】\n从下面的单条订单规则变更原话中仅摘取参数。只返回一个 JSON 对象，字段 id（原始编号）、scope（免邮门槛填 threshold，未达门槛的运费填 fee）、value（新金额，整数分）、previous（明确替换的旧金额，整数分）。不确定、有歧义、超出范围的字段填 null。不要推测，不作意图分类，不使用工具。\n{\"id\":1,\"branch\":\"门槛评审\",\"text\":\"我正式批准将主线折后免邮门槛调整为 9800 分，立即同步到主线。旧门槛 8500 分从现在起废止。只改门槛，其余已确认规则全部沿用。\"}",
+  "sha256": "02452e0a531879c08922d377e2cdee188230e71cf83d5fb5c79ddb6be20cfe55",
+  "id": "757b9487-9c7e-4d3a-81c8-0f1773e66e5b",
+  "index": 5,
+  "model": "gpt-6.2-astra",
+  "provider": "codex",
+  "effort": "medium",
+  "turns": 1,
+  "tools": [],
+  "response": "{\"id\":1,\"scope\":\"threshold\",\"value\":9800,\"previous\":8500}",
+  "status": "completed",
+  "timestamp": "2026-12-17T01:17:44.934Z",
+  "runtime": "isolated temporary CLI state, existing login and config, ephemeral, read-only",
+  "cliVersion": "codex-cli 0.178.0-alpha.5",
+  "started": "2026-12-17T01:17:44.980Z",
+  "events": [
+    {
+      "type": "thread.started",
+      "thread_id": "thread-sha256-c47b38a6dd7d6ddd9f2ff1497a15716c79c23ce77e1656cfb89cbe956bb05de8"
+    },
+    {
+      "type": "turn.started"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_0",
+        "type": "agent_message",
+        "text": "{\"id\":1,\"scope\":\"threshold\",\"value\":9800,\"previous\":8500}",
+        "phase": "final_answer"
+      }
+    },
+    {
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 12778,
+        "cached_input_tokens": 5248,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 23,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "provider_request_id": "thread-sha256-c47b38a6dd7d6ddd9f2ff1497a15716c79c23ce77e1656cfb89cbe956bb05de8",
+  "raw_usage": {
+    "input_tokens": 12778,
+    "cached_input_tokens": 5248,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 23,
+    "reasoning_output_tokens": 0
+  },
+  "input_tokens": 12778,
+  "output_tokens": 23,
+  "cached_read_tokens": 5248,
+  "cached_write_tokens": 0,
+  "total_tokens": null,
+  "reasoning_tokens": 0,
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "latency_ms": 4494,
+  "finished": "2026-12-17T01:17:49.433Z"
+}

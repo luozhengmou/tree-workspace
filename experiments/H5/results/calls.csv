@@ -1,0 +1,8 @@
+index,label,arm,round,kind,fused,loads,calls,input,uncached,cached,output,reasoning,cacheWrite,total,ms,interventions
+1,C+-1,C+,1,normal,true,false,1,13153,2401,10752,211,0,0,13364,8433,0
+2,C+-2,C+,2,normal,false,true,1,28988,28988,0,59,0,0,29047,5218,0
+3,C+-3,C+,3,normal,false,false,1,12996,2244,10752,44,0,0,13040,4987,0
+4,C+-4,C+,4,normal,false,false,1,13028,7780,5248,38,0,0,13066,5220,0
+5,C+-4-review,C+,4,review,false,false,1,12778,7530,5248,23,0,0,12801,4494,0
+6,C+-5,C+,5,normal,false,false,1,13310,2558,10752,214,0,0,13524,7989,0
+7,C+-6,C+,6,normal,false,false,1,13711,2959,10752,214,0,0,13925,7654,0

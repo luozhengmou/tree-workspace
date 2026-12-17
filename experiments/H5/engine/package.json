@@ -1,0 +1,16 @@
+{
+  "name": "tree-workspace",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js lab05/*.test.js",
+    "start": "node lab05/scenario.js",
+    "review": "node lab05/audit.js",
+    "legacy": "node --test test/*.test.js"
+  },
+  "exports": "./src/v05.js"
+}

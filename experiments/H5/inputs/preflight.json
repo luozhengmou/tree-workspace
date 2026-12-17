@@ -1,0 +1,83 @@
+{
+  "realCalls": 0,
+  "modelTokens": 0,
+  "plannedCalls": 7,
+  "rows": [
+    {
+      "label": "C+-1",
+      "round": 1,
+      "operation": "INITIALIZE",
+      "kind": "normal",
+      "loads": false,
+      "fixturePayloadSHA256": "5e0c12f3deaa9583e3b6353882eb10162b5c395880e0bdd9d19494b70b6e9d16",
+      "identicalToH4Normal": true
+    },
+    {
+      "label": "C+-2",
+      "round": 2,
+      "operation": "BRANCH",
+      "kind": "normal",
+      "loads": true,
+      "fixturePayloadSHA256": "89e42b7c2c92f42152ee6f56d9a377189a24f6dafae2c2be94c4365673cf0621",
+      "identicalToH4Normal": true
+    },
+    {
+      "label": "C+-3",
+      "round": 3,
+      "operation": "PROPOSE",
+      "kind": "normal",
+      "loads": false,
+      "fixturePayloadSHA256": "f6806233e450b19907e1b855b1c2395ab75f27d0f06de239cc8986db1e4ac56a",
+      "identicalToH4Normal": true
+    },
+    {
+      "label": "C+-4",
+      "round": 4,
+      "operation": "APPROVE_AND_MERGE",
+      "kind": "normal",
+      "loads": false,
+      "fixturePayloadSHA256": "e7ec1f4b668b3cbc1947c7530ea339727641bebf43f20099cc58ea5205572ee7",
+      "identicalToH4Normal": true
+    },
+    {
+      "label": "C+-4-review",
+      "round": 4,
+      "operation": "APPROVE_AND_MERGE",
+      "kind": "review",
+      "loads": false,
+      "fixturePayloadSHA256": "02452e0a531879c08922d377e2cdee188230e71cf83d5fb5c79ddb6be20cfe55",
+      "identicalToH4Normal": null
+    },
+    {
+      "label": "C+-5",
+      "round": 5,
+      "operation": "READ_ONLY",
+      "kind": "normal",
+      "loads": false,
+      "fixturePayloadSHA256": "516498238d9bc2bcc4cd83047acdb75be738a4deb3b261b0d22d3b99ed7d62e5",
+      "identicalToH4Normal": true
+    },
+    {
+      "label": "C+-6",
+      "round": 6,
+      "operation": "READ_ONLY",
+      "kind": "normal",
+      "loads": false,
+      "fixturePayloadSHA256": "9fdb86defea852257a908a7ffa38a79ac1d6a0e0a19a128bcfc13f79300e0dae",
+      "identicalToH4Normal": true
+    }
+  ],
+  "checkedH4Files": 29,
+  "source": "H4 C fixtures only, R4 projected parameters for offline replay only",
+  "guards": [
+    "unknown op",
+    "pending inbox",
+    "missing anchor",
+    "extra intent",
+    "wrong old amount",
+    "wrong new amount",
+    "corrupted document"
+  ],
+  "readOnlyExtraRequests": 0,
+  "isolatedR4": true
+}

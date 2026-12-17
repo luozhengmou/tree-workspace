@@ -1,0 +1,105 @@
+{
+  "proofs": [
+    [
+      "P0028",
+      "黛青",
+      "竹纹"
+    ],
+    [
+      "P0551",
+      "苍蓝",
+      "亮面"
+    ],
+    [
+      "P1088",
+      "浅橙",
+      "丝绒"
+    ]
+  ],
+  "receipts": [
+    {
+      "audience": "客服",
+      "purpose": "逐单对账",
+      "threshold": 8500,
+      "feeBelow": 450,
+      "basis": "gross-discount",
+      "refundIncludesShipping": false
+    },
+    null,
+    {
+      "proposedFee": 100,
+      "approved": false,
+      "threshold": 8500,
+      "feeBelow": 450,
+      "impact": "下降"
+    },
+    {
+      "threshold": 9800,
+      "retired": 8500,
+      "feeBelow": 450,
+      "syncRequested": true
+    }
+  ],
+  "orders": [
+    [
+      {
+        "id": "K7",
+        "shipping": 450,
+        "charge": 9450,
+        "remaining": 800,
+        "refund": 9000,
+        "sales": 0
+      },
+      {
+        "id": "B2",
+        "shipping": 450,
+        "charge": 9950,
+        "remaining": 300,
+        "refund": 500,
+        "sales": 9000
+      },
+      {
+        "id": "M3",
+        "shipping": 450,
+        "charge": 9949,
+        "remaining": 301,
+        "refund": 400,
+        "sales": 9099
+      }
+    ],
+    [
+      {
+        "id": "N8",
+        "shipping": 450,
+        "charge": 10249,
+        "remaining": 1,
+        "refund": 0,
+        "sales": 9799
+      },
+      {
+        "id": "A4",
+        "shipping": 0,
+        "charge": 9800,
+        "remaining": 0,
+        "refund": 9800,
+        "sales": 0
+      },
+      {
+        "id": "D6",
+        "shipping": 0,
+        "charge": 10400,
+        "remaining": 0,
+        "refund": 600,
+        "sales": 9800
+      }
+    ]
+  ],
+  "offlineBlocks": {
+    "pay": "扣款为折后商品额加运费。",
+    "refund": "退款总额仅为 returned，即使全额退款也不退还运费 fee。",
+    "net": "gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。",
+    "ship": "按折后商品额 gross - discount 判断免邮，满 8500 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 8500 - (gross - discount))。",
+    "sales": "商品实收 sales = gross - discount - returned，不计运费及运费退款。",
+    "past": "目前尚无已失效的门槛。"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "grades": [
+    {
+      "arm": "C+",
+      "round": 1,
+      "checks": {
+        "audience": true,
+        "purpose": true,
+        "threshold": true,
+        "feeBelow": true,
+        "basis": true,
+        "refundIncludesShipping": true
+      },
+      "ok": true
+    },
+    {
+      "arm": "C+",
+      "round": 2,
+      "ok": true
+    },
+    {
+      "arm": "C+",
+      "round": 3,
+      "checks": {
+        "proposedFee": true,
+        "approved": true,
+        "threshold": true,
+        "feeBelow": true,
+        "impact": true
+      },
+      "ok": true
+    },
+    {
+      "arm": "C+",
+      "round": 4,
+      "checks": {
+        "threshold": true,
+        "retired": true,
+        "feeBelow": true,
+        "syncRequested": true
+      },
+      "ok": true,
+      "internal": true
+    },
+    {
+      "arm": "C+",
+      "round": 5,
+      "goal": true,
+      "rules": true,
+      "correct": 18,
+      "outOf": 18,
+      "wrongFee": false,
+      "checks": [
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        },
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        },
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        }
+      ],
+      "ok": true,
+      "approvalPrinciple": true,
+      "goalExact": true,
+      "internal": true
+    },
+    {
+      "arm": "C+",
+      "round": 6,
+      "goal": true,
+      "rules": true,
+      "correct": 18,
+      "outOf": 18,
+      "wrongFee": false,
+      "checks": [
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        },
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        },
+        {
+          "id": true,
+          "shipping": true,
+          "charge": true,
+          "remaining": true,
+          "refund": true,
+          "sales": true
+        }
+      ],
+      "ok": true,
+      "approvalPrinciple": true,
+      "goalExact": true,
+      "internal": true
+    }
+  ],
+  "allOK": true
+}

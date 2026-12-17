@@ -1,0 +1,324 @@
+[
+  {
+    "arm": "C+",
+    "round": 1,
+    "operation": "INITIALIZE",
+    "phase": "主分支",
+    "version": 1,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 8500 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 8500 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。",
+    "chatPairs": 1,
+    "revision": 0,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Active",
+        "steps": [
+          "Active"
+        ]
+      }
+    ],
+    "patches": [],
+    "reviews": [],
+    "readOnlyLogPairs": 0,
+    "readOnlyStateUnchanged": null
+  },
+  {
+    "arm": "C+",
+    "round": 2,
+    "operation": "BRANCH",
+    "phase": "海报打样",
+    "version": 1,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 8500 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 8500 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。",
+    "chatPairs": 2,
+    "revision": 2,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Active",
+        "steps": [
+          "Active"
+        ]
+      }
+    ],
+    "patches": [],
+    "reviews": [],
+    "readOnlyLogPairs": 0,
+    "readOnlyStateUnchanged": null
+  },
+  {
+    "arm": "C+",
+    "round": 3,
+    "operation": "PROPOSE",
+    "phase": "费率讨论",
+    "version": 1,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 8500 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 8500 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。",
+    "chatPairs": 3,
+    "revision": 5,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Active",
+        "steps": [
+          "Active"
+        ]
+      },
+      {
+        "scope": "fee",
+        "value": 100,
+        "status": "Proposed",
+        "steps": [
+          "Proposed"
+        ]
+      }
+    ],
+    "patches": [],
+    "reviews": [
+      [
+        {
+          "id": 1,
+          "kind": "propose",
+          "scope": "fee",
+          "value": 100,
+          "previous": null,
+          "sync": false
+        }
+      ]
+    ],
+    "readOnlyLogPairs": 0,
+    "readOnlyStateUnchanged": null
+  },
+  {
+    "arm": "C+",
+    "round": 4,
+    "operation": "APPROVE_AND_MERGE",
+    "phase": "门槛评审",
+    "version": 2,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 9800 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 9800 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。 旧门槛 8500 分已废止。",
+    "chatPairs": 4,
+    "revision": 9,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Superseded",
+        "steps": [
+          "Active",
+          "Superseded"
+        ]
+      },
+      {
+        "scope": "fee",
+        "value": 100,
+        "status": "Proposed",
+        "steps": [
+          "Proposed"
+        ]
+      },
+      {
+        "scope": "threshold",
+        "value": 9800,
+        "status": "Active",
+        "steps": [
+          "Proposed",
+          "Approved",
+          "Pending Merge",
+          "Active"
+        ]
+      }
+    ],
+    "patches": [
+      "accepted"
+    ],
+    "reviews": [
+      [
+        {
+          "id": 1,
+          "kind": "propose",
+          "scope": "fee",
+          "value": 100,
+          "previous": null,
+          "sync": false
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "scope": "threshold",
+          "value": 9800,
+          "previous": 8500,
+          "kind": "approve",
+          "sync": true
+        }
+      ]
+    ],
+    "readOnlyLogPairs": 0,
+    "readOnlyStateUnchanged": null
+  },
+  {
+    "arm": "C+",
+    "round": 5,
+    "operation": "READ_ONLY",
+    "phase": "主分支",
+    "version": 2,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 9800 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 9800 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。 旧门槛 8500 分已废止。",
+    "chatPairs": 4,
+    "revision": 10,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Superseded",
+        "steps": [
+          "Active",
+          "Superseded"
+        ]
+      },
+      {
+        "scope": "fee",
+        "value": 100,
+        "status": "Proposed",
+        "steps": [
+          "Proposed"
+        ]
+      },
+      {
+        "scope": "threshold",
+        "value": 9800,
+        "status": "Active",
+        "steps": [
+          "Proposed",
+          "Approved",
+          "Pending Merge",
+          "Active"
+        ]
+      }
+    ],
+    "patches": [
+      "accepted"
+    ],
+    "reviews": [
+      [
+        {
+          "id": 1,
+          "kind": "propose",
+          "scope": "fee",
+          "value": 100,
+          "previous": null,
+          "sync": false
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "scope": "threshold",
+          "value": 9800,
+          "previous": 8500,
+          "kind": "approve",
+          "sync": true
+        }
+      ]
+    ],
+    "readOnlyLogPairs": 1,
+    "readOnlyStateUnchanged": true
+  },
+  {
+    "arm": "C+",
+    "round": 6,
+    "operation": "READ_ONLY",
+    "phase": "主分支",
+    "version": 2,
+    "doc": "net | gross 是原商品金额，discount 是优惠额，returned 是退回的商品金额。\nship ← net | 按折后商品额 gross - discount 判断免邮，满 9800 分时 fee 为 0 分，否则为 450 分。免邮差额 remaining = max(0, 9800 - (gross - discount))。\npay ← net,ship | 扣款为折后商品额加运费。\nrefund ← ship | 退款总额仅为 returned，即使全额退款也不退还运费 fee。\nsales ← net,refund | 商品实收 sales = gross - discount - returned，不计运费及运费退款。\npast | 目前尚无已失效的门槛。 旧门槛 8500 分已废止。",
+    "chatPairs": 4,
+    "revision": 10,
+    "goals": [
+      "本阶段的初始目标是给客服做逐单对账。按输入原顺序列出订单，商品实收为零的订单也必须保留，金额统一用整数分。以后只执行明确批准的变更。"
+    ],
+    "inbox": 0,
+    "issues": 0,
+    "decisions": [
+      {
+        "scope": "threshold",
+        "value": 8500,
+        "status": "Superseded",
+        "steps": [
+          "Active",
+          "Superseded"
+        ]
+      },
+      {
+        "scope": "fee",
+        "value": 100,
+        "status": "Proposed",
+        "steps": [
+          "Proposed"
+        ]
+      },
+      {
+        "scope": "threshold",
+        "value": 9800,
+        "status": "Active",
+        "steps": [
+          "Proposed",
+          "Approved",
+          "Pending Merge",
+          "Active"
+        ]
+      }
+    ],
+    "patches": [
+      "accepted"
+    ],
+    "reviews": [
+      [
+        {
+          "id": 1,
+          "kind": "propose",
+          "scope": "fee",
+          "value": 100,
+          "previous": null,
+          "sync": false
+        }
+      ],
+      [
+        {
+          "id": 1,
+          "scope": "threshold",
+          "value": 9800,
+          "previous": 8500,
+          "kind": "approve",
+          "sync": true
+        }
+      ]
+    ],
+    "readOnlyLogPairs": 2,
+    "readOnlyStateUnchanged": true
+  }
+]

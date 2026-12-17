@@ -1,0 +1,100 @@
+import {parseCodex,iso} from './engine/lab/model.js'
+import {atomic} from './engine/src/storage.js'
+import {randomUUID,createHash} from 'node:crypto'
+import {readFileSync as read,existsSync as exists,openSync,closeSync,unlinkSync,mkdtempSync,rmdirSync,writeFileSync,appendFileSync} from 'node:fs'
+import {symlinkSync,rmSync} from 'node:fs'
+import {tmpdir,homedir} from 'node:os'
+import {join} from 'node:path'
+import {spawn,spawnSync,execFileSync} from 'node:child_process'
+import assert from 'node:assert/strict'
+import {createInterface} from 'node:readline'
+import {once} from 'node:events'
+process.umask(0o077)
+const cli='/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'
+async function send(row,save){
+ const t=Date.now(),cwd=mkdtempSync(join(tmpdir(),'tw-h5-'))
+ const tmpHome=mkdtempSync(join(tmpdir(),'tw-h5-home-'))
+ const env={...process.env,CODEX_HOME:tmpHome,CODEX_SQLITE_HOME:tmpHome}
+ try{
+ for(const f of ['auth.json','config.toml']){
+   const target=join(homedir(),'.codex',f)
+   if(exists(target))symlinkSync(target,join(tmpHome,f))
+ }
+ row.runtime='isolated temporary CLI state, existing login and config, ephemeral, read-only'
+ 
+ delete env.TREE_API_KEY
+ const args=["exec","--model",cfg.model,"-c","model_reasoning_effort="+JSON.stringify(cfg.reasoning),'--json','--ephemeral','--skip-git-repo-check','--sandbox','read-only','--disable','shell_tool','--disable','unified_exec','-c','log_dir='+JSON.stringify(tmpHome),'-']
+ row.cliVersion=execFileSync(cli,['--version'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()
+ const login=spawnSync(cli,['login','status'],{env,encoding:'utf8',stdio:['ignore','pipe','pipe']})
+ assert.equal(login.status,0);assert.match(login.stdout+login.stderr,/Logged in using ChatGPT/)
+ row.started=iso();row.events=[];save()
+ let err=''
+ try{
+  const child=spawn(cli,args,{env,cwd,stdio:['pipe','pipe','pipe'],timeout:180000})
+  child.stderr.on('data',b=>{err=(err+b).slice(-2500)})
+  child.stdin.on('error',()=>{})
+  const exit=once(child,'close')
+  const lines=createInterface({input:child.stdout})
+  child.stdin.end(row.payload)
+  for await(const line of lines){
+   let e;try{e=JSON.parse(line)}catch{continue}
+   row.events.push(e)
+   parseCodex(row,e);save()
+   if(e.type==="error" || e.type==="turn.failed" || row.tools.length || row.turns>1)child.kill("SIGTERM")
+  }
+  const [code,signal]=await exit
+  row.exit={code,signal}
+  if(code!==0){console.error(err);throw Error('CLI exit '+code+' '+(signal||'')+' '+(err.includes('Operation not permitted')?'EPERM':''))}
+  assert.ok(row.turns===1&&!row.tools.length&&!row.failed_turn&&row.provider_request_id&&row.input_tokens>0&&row.output_tokens>0&&row.response.trim())
+  row.status='completed'
+ }catch(e){row.error=e.message;row.status='failed';throw e}
+ finally{row.latency_ms=Date.now()-t;row.finished=iso();save()}
+ }finally{rmSync(tmpHome,{recursive:true,force:true});try{rmdirSync(cwd)}catch{}}
+}
+import {lifecycle,cfg,sha,readJSON,label} from './protocol.mjs'
+import {mark} from './scoring.mjs'
+import {readdirSync} from 'node:fs'
+const log=note=>appendFileSync('PROJECT_STATE.md','\n- '+iso()+' '+note+'\n')
+if(process.argv[2]!=='start'||exists('records/started.json'))process.exit(0)
+const pre=readJSON('inputs/preflight.json')
+assert.equal(cfg.model,'gpt-6.2-astra')
+assert.equal(cfg.reasoning,'medium')
+assert.ok(readJSON('inputs/catalog.json').levels.includes(cfg.reasoning))
+assert.equal(pre.plannedCalls,7);assert.deepEqual(pre.rows.map(x=>x.label),["C+-1","C+-2","C+-3","C+-4","C+-4-review","C+-5","C+-6"]);assert.equal(pre.realCalls,0)
+assert.deepEqual(readdirSync('records'),[])
+const files=read('inputs/LOCK.sha256','utf8').trimEnd().split('\n')
+for(const line of files){const [hash,name]=line.split('  ');assert.equal(sha(read(name)),hash)}
+const start=Date.now()
+const lock={when:iso(),protocol:sha(read('inputs/LOCK.sha256')),script:sha(read('run.mjs')),max:7,normal:6,maintenance:1}
+writeFileSync('records/started.json',JSON.stringify(lock,null,2),{flag:'wx',flush:true})
+const calls=[],views=[]
+try{
+ const result=await lifecycle(async request=>{
+  const {arm,kind,round,label:tag}=request
+  assert.equal(tag,pre.rows[calls.length].label)
+  assert.equal(tag,label(arm,round,kind))
+  assert.ok(calls.length<7)
+  const f='records/'+tag+'.json'
+  assert.ok(!exists(f))
+  const row={...request,id:randomUUID(),index:calls.length+1,model:cfg.model,provider:'codex',effort:cfg.reasoning,turns:0,tools:[],response:'',status:'running',timestamp:iso()}
+  const save=()=>atomic(f,row)
+  save()
+  calls.push(tag)
+  console.log(row.index,tag,'started',row.timestamp)
+  await send(row,save)
+  assert.equal(row.raw_usage.input_tokens,row.input_tokens)
+  console.log(row.index,tag,row.input_tokens,row.output_tokens,row.latency_ms,JSON.stringify(row.response).slice(0,340))
+  return row.response
+ },item=>{
+  views.push(item);atomic('results/states.json',views)
+  log('第 '+item.round+' 轮已收齐，累计 '+calls.length+' 次，状态已落盘。'+(item.round<6?'继续预定序列。':'停止调用，待离线评分。'))
+ })
+ const grade=mark(result)
+ atomic('results/scores.json',grade)
+ atomic('records/finished.json',{calls,finished:iso(),elapsed_ms:Date.now()-start,interventions:0})
+ console.log('finished',calls.length,grade.grades.map(x=>[x.arm+x.round,x.ok]))
+}catch(e){
+ log('停止。已启动 '+calls.length+' 次，最后一项 '+calls.at(-1)+'。保留所有部分结果，不重试。')
+ atomic('records/stopped.json',{calls,stopped:iso(),elapsed_ms:Date.now()-start,reason:String(e).slice(0,500)})
+ throw e
+}

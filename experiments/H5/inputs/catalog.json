@@ -1,0 +1,13 @@
+{
+  "slug": "gpt-6.2-astra",
+  "levels": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "ultra"
+  ],
+  "source": "local CLI catalog",
+  "checked": "2026-12-17T01:15:53.380Z"
+}

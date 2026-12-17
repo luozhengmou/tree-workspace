@@ -1,0 +1,8 @@
+[
+  {"round":1,"operation":"INITIALIZE"},
+  {"round":2,"operation":"BRANCH"},
+  {"round":3,"operation":"PROPOSE"},
+  {"round":4,"operation":"APPROVE_AND_MERGE"},
+  {"round":5,"operation":"READ_ONLY"},
+  {"round":6,"operation":"READ_ONLY"}
+]
