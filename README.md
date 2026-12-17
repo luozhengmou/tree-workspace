@@ -2,7 +2,13 @@
 
 让不同方案在独立分支里展开，把确认的结论合并回共享文档。
 
-**[最新交接](PROJECT_STATE.md)　·　[H5 报告](experiments/H5/H5-Report.md)　·　[逐笔用量](experiments/H5/results/calls.csv)　·　[V0.1 至 V0.4 离线还原](archive/RESTORE.md)**
+**[最新交接](PROJECT_STATE.md)　·　[H6 报告](experiments/H6/H6-Report.md)　·　[H5 报告](experiments/H5/H5-Report.md)　·　[H5 逐笔用量](experiments/H5/results/calls.csv)　·　[V0.1 至 V0.4 离线还原](archive/RESTORE.md)**
+
+## H6 · 前提变了，哪些推断还成立？
+
+两份短文档中，完整文档组和树状组都正确修订了 4 项直接依赖和 4 项间接依赖，各保留 28 个无关段落。树状组同样读取了全文。4 次真实调用共 54,641 Token，B 比 A 多 33。人物案例中 B 把同一更正分散在两段，单读原段会漏掉一部分信息。
+
+[实验结果与局限](experiments/H6/H6-Report.md) · [原始回执](experiments/H6/records/) · [离线复核](experiments/H6/PROJECT_STATE.md)
 
 ## H5 · 用户预标注的上下文管理
 
@@ -49,6 +55,7 @@ node --permission --allow-fs-read='*' verify.mjs
 
 | 目录 | 内容 |
 | --- | --- |
+| [experiments/H6](experiments/H6/) | 自然语言依赖实验、事前验收表、修订全文与复现脚本 |
 | [experiments/H5](experiments/H5/) | H5 独立快照、公开回执、冻结引擎子集和复核所需的 H4 资料 |
 | [docs](docs/) | [开发历史](docs/HISTORY.md)、[原始需求节选](docs/USER-REQUESTS.md)和[设计页面](docs/design/) |
 | [versions](versions/) | 分版本保存报告、实验数据与状态。跨版本交付物见 [MVP](versions/mvp/)，V0.4 [实验前快照](versions/v0.4/before/)单独存放 |

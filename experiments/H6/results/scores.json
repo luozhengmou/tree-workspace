@@ -1,0 +1,74 @@
+{
+  "A": {
+    "premise": [
+      2,
+      2
+    ],
+    "direct": [
+      4,
+      4
+    ],
+    "indirect": [
+      4,
+      4
+    ],
+    "independent": [
+      6,
+      6
+    ],
+    "staleDocuments": [
+      0,
+      2
+    ],
+    "wrongEdits": [
+      0,
+      28
+    ],
+    "interventions": 0,
+    "calls": 2,
+    "input": 26201,
+    "cached": 21504,
+    "uncached": 4697,
+    "write": 0,
+    "output": 1103,
+    "reasoning": 0,
+    "total": 27304,
+    "ms": 42016
+  },
+  "B": {
+    "premise": [
+      2,
+      2
+    ],
+    "direct": [
+      4,
+      4
+    ],
+    "indirect": [
+      4,
+      4
+    ],
+    "independent": [
+      6,
+      6
+    ],
+    "staleDocuments": [
+      0,
+      2
+    ],
+    "wrongEdits": [
+      0,
+      28
+    ],
+    "interventions": 0,
+    "calls": 2,
+    "input": 26245,
+    "cached": 21504,
+    "uncached": 4741,
+    "write": 0,
+    "output": 1092,
+    "reasoning": 0,
+    "total": 27337,
+    "ms": 37530
+  }
+}

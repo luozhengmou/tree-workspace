@@ -1,0 +1,29 @@
+{
+  "when": "2026-12-17T02:21:35.204Z",
+  "lock": "edf18ee67d766c1d81745a2e507cd5427a803a3bf54eee812a1f647df4c8d5f6",
+  "model": "gpt-6.2-astra",
+  "reasoning": "medium",
+  "limit": 4,
+  "order": [
+    "person-A",
+    "person-B",
+    "game-B",
+    "game-A"
+  ],
+  "args": [
+    "exec",
+    "--model",
+    "gpt-6.2-astra",
+    "-c",
+    "model_reasoning_effort=\"medium\"",
+    "--json",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec"
+  ]
+}
